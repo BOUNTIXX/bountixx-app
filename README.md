@@ -25,6 +25,9 @@ value.
 5. The Rush page shows the rules, the signed result and the payment transaction.
 6. If nobody is paid, the sponsor can take the prize back seven days after the end date.
 
+A full run on Testnet, with a link to every transaction, is in the
+[2026-12-31 release note](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md).
+
 The verifier is trusted to report the right winner. The vault makes sure the prize is
 real, matches the published rules, and is paid only once.
 

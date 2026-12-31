@@ -159,7 +159,7 @@ export async function prepareVaultTransaction(action: VaultAction, address: stri
   let args: xdr.ScVal[];
 
   if (action === "fund") {
-    if (!process.env.RUSH_VERIFIER_URL) {
+    if (!process.env.RUSH_VERIFIER_URL || !process.env.NEXT_PUBLIC_RUSH_VAULT_TESTNET_ID) {
       throw new RushVaultError("Payouts are not switched on for this site yet, so prizes cannot be locked.");
     }
     if (view.status !== "unfunded") throw new RushVaultError(`This prize is already ${view.status}.`);
