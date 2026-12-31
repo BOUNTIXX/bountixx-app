@@ -369,7 +369,7 @@ Use the **relative paths** above if Clerk offers that option. If it requires ful
 
 **Configure → Domains**
 
-Add your production domain (e.g. `bountixx.vercel.app` or your custom domain).
+Add your production domain (e.g. `bountixx-app.vercel.app` or your custom domain).
 
 ### C. Social sign-in providers
 
@@ -400,12 +400,12 @@ You do **not** need to disable Account Portal, but you must complete Step 1 (env
 If Google sign-in stuck on “Completing sign-in…” then bounced to `/signup#/continue`:
 
 1. **Configure → Redirect URLs** — add:
-   - `https://bountixx.vercel.app/sso-callback`
-   - `https://bountixx.vercel.app/signup/continue`
+   - `https://bountixx-app.vercel.app/sso-callback`
+   - `https://bountixx-app.vercel.app/signup/continue`
 2. **User & Authentication → Legal** — if “Require at sign-up” is enabled, users will see `/signup/continue` to accept terms (your UI, not Clerk’s card).
 3. **User & Authentication → Username** — set to **Optional** if you can (Bountixx stores usernames in its own database).
 
-Ensure `NEXT_PUBLIC_APP_URL=https://bountixx.vercel.app` is set in Vercel (required for OAuth redirect URLs in production).
+Ensure `NEXT_PUBLIC_APP_URL=https://bountixx-app.vercel.app` is set in Vercel (required for OAuth redirect URLs in production).
 
 ---
 
@@ -457,7 +457,7 @@ Open `http://localhost:3000/login` — you should see **your** Bountixx UI, not 
 | **Analyze with AI** — Groq/Gemini error in UI | API key invalid or rate-limited — the UI now shows the provider message |
 | **Coding Run/Submit** — “execution not configured” | Set `JDOODLE_CLIENT_ID` + `JDOODLE_CLIENT_SECRET` (default) — or `JUDGE0_URL` / `PISTON_URL`. See **ADD for CODING arenas** above. JS works without config. |
 | **Coding Run/Submit** — “runtime is unknown” / execution error | Piston language not installed — run `ppman install python` (etc.) on your Piston server |
-| **Invite link / QR not working** | Set `NEXT_PUBLIC_APP_URL=https://bountixx.vercel.app` in Vercel so links always use your production domain, then redeploy |
+| **Invite link / QR not working** | Set `NEXT_PUBLIC_APP_URL=https://bountixx-app.vercel.app` in Vercel so links always use your production domain, then redeploy |
 
 ### D. Browser DevTools check
 

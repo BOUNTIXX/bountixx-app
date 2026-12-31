@@ -75,7 +75,7 @@ Copy the verifier block into `.env`. Add a second Postgres database as
 covers a real deployment. To run it on your own computer:
 
 ```bash
-node --env-file=.env dist/main.js
+node --env-file=.env dist/server.js
 ```
 
 Then open `http://localhost:8080/health`. It answers `{"ok":true}`.
@@ -85,7 +85,7 @@ Then open `http://localhost:8080/health`. It answers `{"ok":true}`.
 | Part | Suggested place | It needs |
 | --- | --- | --- |
 | App | Vercel | The variables above |
-| Verifier | Render, or any host that keeps a process running | Its own database, reachable only by the app |
+| Verifier | A second Vercel project, or any host that runs a Node server | Its own database, separate from the app |
 | Databases | Neon, one for each | |
 | Vault | Stellar Testnet | |
 
