@@ -1,0 +1,34 @@
+name: Guide site
+# Publishes docs/guide to GitHub Pages. It waits until Pages is switched on
+# (Settings, Pages, Source: GitHub Actions).
+on:
+  push:
+    branches: [main]
+    paths: ["docs/**", "scripts/build-guide.mjs", ".github/workflows/guide.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: guide
+  cancel-in-progress: true
+jobs:
+  publish:
+    if: github.event.repository.has_pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - run: node scripts/build-guide.mjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: guide-site
+      - id: deploy
+        uses: actions/deploy-pages@v4

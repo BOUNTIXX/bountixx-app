@@ -38,3 +38,6 @@ jobs:
       - name: Build
         working-directory: bountixx-app
         run: npm run build
+      - name: Guide
+        working-directory: bountixx-app
+        run: npm run guide
