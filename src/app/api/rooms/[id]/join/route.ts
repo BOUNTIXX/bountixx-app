@@ -7,6 +7,7 @@ import { eq, ne, count, and } from "drizzle-orm";
 import { getSession, unauthorized } from "@/lib/getSession";
 import { expireLobbyIfStale } from "@/lib/roomExpiry";
 import { ENTRY_FEE, hasAffordableEntry, isEntryFeeExempt } from "@/lib/coins";
+import { isPrizeArena } from "@/lib/rushVerifierBridge";
 import { randomUUID } from "crypto";
 
 export async function POST(
@@ -29,7 +30,8 @@ export async function POST(
     return NextResponse.json({ error: "This invite link has expired" }, { status: 404 });
   }
 
-  const entryExempt = isEntryFeeExempt(session.id, room.adminId, session.email);
+  const entryExempt =
+    isEntryFeeExempt(session.id, room.adminId, session.email) || (await isPrizeArena(roomId));
   if (
     session.id !== room.adminId &&
     !entryExempt &&

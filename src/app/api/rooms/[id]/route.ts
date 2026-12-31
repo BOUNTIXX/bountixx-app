@@ -8,6 +8,7 @@ import { getSession, unauthorized } from "@/lib/getSession";
 import { getRoomQuestions } from "@/lib/roomQuestions";
 import { expireLobbyIfStale } from "@/lib/roomExpiry";
 import { ENTRY_FEE, isEntryFeeExempt, hasAffordableEntry } from "@/lib/coins";
+import { isPrizeArena } from "@/lib/rushVerifierBridge";
 import { finalizeArena, refundEntryFeesForRoom, repairMissingEntryRefunds } from "@/lib/arenaResolver";
 import { serializeArenaTimer } from "@/lib/arenaTimer";
 import { randomUUID } from "crypto";
@@ -144,6 +145,7 @@ export async function GET(
     testCases: testCaseRows,
     mySubmission: userSubmission ?? null,
     isAdmin,
+    freeEntry: liveRoom.status === "lobby" && (await isPrizeArena(id)),
     results,
     questions: roomQuestions,
     totalQuestions: roomQuestions.length,
@@ -207,8 +209,10 @@ export async function PATCH(
     // Exempt from the entry fee and never kicked:
     //  - the room host (they referee, they don't compete)
     //  - the unlimited owner account
+    //  - everyone, when a sponsor's prize is attached to this Arena
+    const freeEntry = await isPrizeArena(id);
     const isExempt = (p: { userId: string; email: string | null }) =>
-      isEntryFeeExempt(p.userId, room.adminId, p.email);
+      freeEntry || isEntryFeeExempt(p.userId, room.adminId, p.email);
 
     const competitors = playerRows.filter((p) => p.userId !== room.adminId);
     const broke = competitors.filter(
@@ -229,7 +233,7 @@ export async function PATCH(
     if (eligible.length < 2) {
       return NextResponse.json(
         {
-          error: `Not enough players with ${ENTRY_FEE}+ coins. ${eligible.length} competitor${eligible.length === 1 ? "" : "s"} can afford the entry fee — need at least 2 (you, the host, don't count).`,
+          error: freeEntry ? "You need at least 2 competitors to start. You, the host, don't count." : `Not enough players with ${ENTRY_FEE}+ coins. ${eligible.length} competitor${eligible.length === 1 ? "" : "s"} can afford the entry fee — need at least 2 (you, the host, don't count).`,
           removedPlayers: broke.map((p) => p.username),
         },
         { status: 402 }

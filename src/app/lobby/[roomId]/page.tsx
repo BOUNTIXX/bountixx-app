@@ -52,6 +52,8 @@ interface RoomData {
   room: Room;
   players: Player[];
   isAdmin: boolean;
+  /** A sponsor's prize is attached, so nobody pays coins to play. */
+  freeEntry?: boolean;
 }
 
 /* ─── Constants ─── */
@@ -362,7 +364,7 @@ export default function LobbyPage() {
           {[
             { label: "Timer", value: formatTimer(room.timerSeconds) },
             { label: "Player Cap", value: `${room.playerCap} players` },
-            { label: "Entry Fee", value: `${ENTRY_FEE} coins → bounty` },
+            { label: "Entry Fee", value: data?.freeEntry ? "Free" : `${ENTRY_FEE} coins → bounty` },
           ].map(({ label, value }) => (
             <div key={label} className="bg-cosmos-2 border border-cosmos-4 p-3 text-center">
               <p className="font-space-mono text-[9px] text-haze-3 tracking-widest uppercase mb-1">{label}</p>
@@ -372,7 +374,7 @@ export default function LobbyPage() {
         </motion.div>
 
         {/* Prize pool banner */}
-        <motion.div variants={slideUp} className="flex items-center justify-between bg-coin-gold/5 border border-coin-gold/25 px-4 py-3 mb-6">
+        {!data?.freeEntry && <motion.div variants={slideUp} className="flex items-center justify-between bg-coin-gold/5 border border-coin-gold/25 px-4 py-3 mb-6">
           <div>
             <p className="font-space-mono text-[9px] text-haze-3 tracking-widest uppercase">Current Bounty Pool</p>
             <p className="font-orbitron font-black text-xl text-coin-gold mt-0.5">{bountyPoolFromPlayers(competitors.length)} coins</p>
@@ -381,7 +383,7 @@ export default function LobbyPage() {
             <p className="font-space-mono text-[9px] text-haze-3">Max: {maxBountyPool(room.playerCap)} coins</p>
             <p className="font-space-mono text-[9px] text-haze-3 mt-0.5 leading-relaxed">{ENTRY_FEE} coins/player funds bounty</p>
           </div>
-        </motion.div>
+        </motion.div>}
 
         {/* Players list */}
         <motion.div variants={slideUp} className="mb-6">

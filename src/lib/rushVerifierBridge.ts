@@ -95,6 +95,14 @@ export async function payCampaignWinner(campaign: PayableCampaign): Promise<Payo
 }
 
 /** Every published Verified Rush whose locked rules name this Arena. */
+/**
+ * True when a published Verified Rush pays a prize for this Arena. Coins can be
+ * bought, so nobody may be charged coins to compete for a sponsor's prize.
+ */
+export async function isPrizeArena(roomId: string): Promise<boolean> {
+  return (await verifiedCampaignsFor(roomId)).length > 0;
+}
+
 async function verifiedCampaignsFor(roomId: string): Promise<PayableCampaign[]> {
   const rows = await db.select().from(rushCampaigns).where(and(eq(rushCampaigns.status, "published"), eq(rushCampaigns.verification, "verified")));
   return rows.flatMap((row) => {

@@ -138,3 +138,9 @@ All of them answer `404` unless the campaign is published and `verified`.
   the Rush Vault for this campaign, waits for Stellar, and returns `transactionHash`.
 - `POST /api/rushes/:slug/settle` needs a signed-in user and takes no body. It retries the
   Proof Mark and payout. The vault pays once, however often this is called.
+
+## Entry coins
+
+An Arena named in a published Verified Rush is free to enter. Coins can be bought, so
+nobody pays coins to compete for a sponsor's prize. Publish the Rush before the Arena
+starts: entry is worked out when the host presses start.

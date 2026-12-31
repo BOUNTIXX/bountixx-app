@@ -6,6 +6,7 @@ import { rooms, roomPlayers } from "@/lib/schema";
 import { eq, and } from "drizzle-orm";
 import { getSession, unauthorized } from "@/lib/getSession";
 import { ENTRY_FEE, hasAffordableEntry, isEntryFeeExempt } from "@/lib/coins";
+import { isPrizeArena } from "@/lib/rushVerifierBridge";
 
 export async function PATCH(
   _req: Request,
@@ -46,7 +47,8 @@ export async function PATCH(
     newStatus === "ready" &&
     session.id !== room.adminId &&
     !isEntryFeeExempt(session.id, room.adminId, session.email) &&
-    !hasAffordableEntry(session.coinsBalance ?? 0, session.email)
+    !hasAffordableEntry(session.coinsBalance ?? 0, session.email) &&
+    !(await isPrizeArena(roomId))
   ) {
     return NextResponse.json(
       {

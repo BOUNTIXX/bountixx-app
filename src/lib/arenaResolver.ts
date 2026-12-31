@@ -406,17 +406,20 @@ export async function finalizeArena(roomId: string): Promise<void> {
 
   if (tieRefund && winnerIds.length > 1) {
     for (const userId of winnerIds) {
-      await db
-        .update(users)
-        .set({ coinsBalance: sql`${users.coinsBalance} + ${ENTRY_FEE}` })
-        .where(eq(users.id, userId));
-      await db.insert(coinTransactions).values({
-        id: randomUUID(),
-        userId,
-        amount: ENTRY_FEE,
-        type: "earned",
-        reference: `room:${roomId}:tie_refund`,
-      });
+      // A prize Arena charges nothing, so there is nothing to give back.
+      if (room.prizePool > 0) {
+        await db
+          .update(users)
+          .set({ coinsBalance: sql`${users.coinsBalance} + ${ENTRY_FEE}` })
+          .where(eq(users.id, userId));
+        await db.insert(coinTransactions).values({
+          id: randomUUID(),
+          userId,
+          amount: ENTRY_FEE,
+          type: "earned",
+          reference: `room:${roomId}:tie_refund`,
+        });
+      }
       await db
         .update(submissions)
         .set({ isWinner: false })
