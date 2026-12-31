@@ -25,6 +25,9 @@ npm test
 npm run build
 ```
 
+Preview the guide site with `npm run guide`, then open `guide-site/index.html`. Its text lives in
+`docs/guide/`, and `docs/SUMMARY.md` sets the order.
+
 This is Next.js 16: read the relevant guide in `node_modules/next/dist/docs/`
 before using a new Next.js API. A wallet must never be required for normal
 Arena play.
