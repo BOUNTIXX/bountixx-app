@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { coinTransactions, users } from "@/lib/schema";
 import { eq, desc } from "drizzle-orm";
+import { isStellarAccountAddress } from "@bountixx/rush-sdk";
 import { getSession, unauthorized } from "@/lib/getSession";
 
 export async function GET(req: Request) {
@@ -24,8 +25,6 @@ export async function GET(req: Request) {
   });
 }
 
-const stellarAddressPattern = /^G[A-Z2-7]{55}$/;
-
 /** Stores a public Testnet recipient only; Bountixx never receives a secret key. */
 export async function PATCH(req: Request) {
   const session = await getSession(req);
@@ -38,8 +37,8 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: "A Stellar address must be text." }, { status: 400 });
     }
     const stellarAddress = typeof raw === "string" ? raw.trim().toUpperCase() : null;
-    if (stellarAddress && !stellarAddressPattern.test(stellarAddress)) {
-      return NextResponse.json({ error: "Enter a valid Stellar public key beginning with G." }, { status: 400 });
+    if (stellarAddress && !isStellarAccountAddress(stellarAddress)) {
+      return NextResponse.json({ error: "That is not a valid Stellar public key. Check it for a typing mistake; it starts with G and has 56 characters." }, { status: 400 });
     }
     await db.update(users).set({ stellarAddress }).where(eq(users.id, session.id));
     return NextResponse.json({ stellarAddress });

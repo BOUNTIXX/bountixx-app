@@ -130,6 +130,8 @@ async function runSchemaStatements(): Promise<void> {
       )
     `,
   );
+  await safeStep("rush_attestations.settled_at", () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settled_at timestamp`);
+  await safeStep("rush_attestations.settlement_tx", () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settlement_tx text`);
 }
 
 /** Ensures Neon has columns required by the current app code. */

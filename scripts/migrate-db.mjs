@@ -100,6 +100,14 @@ const steps = [
       )
     `,
   ],
+  [
+    "rush_attestations.settled_at",
+    () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settled_at timestamp`,
+  ],
+  [
+    "rush_attestations.settlement_tx",
+    () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settlement_tx text`,
+  ],
 ];
 
 for (const [label, run] of steps) {

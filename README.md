@@ -1,51 +1,79 @@
 # Bountixx App
 
-Bountixx is an AI-structured multiplayer challenge arena. People create an Arena from a raw idea, rivals compete live, and deterministic resolution crowns a winner.
+[![CI](https://github.com/BOUNTIXX/bountixx-app/actions/workflows/ci.yml/badge.svg)](https://github.com/BOUNTIXX/bountixx-app/actions/workflows/ci.yml)
 
-Community Rush is the optional community-program layer: communities can group Arenas, quests, workshops, and sponsor-funded verified challenges without changing casual Bountixx play.
+Bountixx turns a written idea into a live contest. Someone types a challenge, the app
+builds an Arena from it, friends compete at the same time, and the first correct result
+wins.
 
-Read the product context before contributing:
+**Community Rush** lets a community run its own programme of Arenas, quests and
+workshops. A **Verified Rush** adds a sponsor-funded prize in Stellar test XLM: the
+prize is locked before the contest starts, and the winner is paid without the organiser
+having to send anything.
 
-- [Product requirements](docs/PRD.md)
-- [Brand system](docs/BRAND.md)
-- [Platform architecture](docs/ARCHITECTURE.md)
-- [Implementation plan](docs/IMPLEMENTATION_PLAN.md)
+Playing never needs a wallet. Prizes use **Stellar Testnet only**, so they have no cash
+value.
 
-The original local Bountixx project is a read-only reference. All future Bountixx work belongs in this repository.
+## How a Verified Rush works
 
-## Getting Started
+1. An organiser writes the rules and publishes them. They are locked and given a
+   fingerprint.
+2. A sponsor opens the Rush page and locks the prize in the Rush Vault with their own
+   Freighter wallet. The app prepares the transaction and never sees the key.
+3. People play the Arena as usual.
+4. When it ends, the verifier signs the result and tells the vault to pay the winner.
+5. The Rush page shows the rules, the signed result and the payment transaction.
+6. If nobody is paid, the sponsor can take the prize back seven days after the end date.
 
-## Getting Started
+The verifier is trusted to report the right winner. The vault makes sure the prize is
+real, matches the published rules, and is paid only once.
 
-First, run the development server:
+## Run it on your computer
+
+You need Node 22.13 or newer.
 
 ```bash
+git clone https://github.com/BOUNTIXX/bountixx-rush-sdk.git
+git clone https://github.com/BOUNTIXX/bountixx-app.git
+(cd bountixx-rush-sdk && npm ci && npm run build)
+cd bountixx-app
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Fill in Clerk, Neon and one AI key in `.env.local`, then open http://localhost:3000.
+`/api/health` shows which settings are still missing. The database tables are created on
+first use.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+To pay test prizes too, deploy a vault and get matching keys with one command from
+[bountixx-rush-contracts](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET.md),
+and run [bountixx-rush-verifier](https://github.com/BOUNTIXX/bountixx-rush-verifier).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Checks
 
-## Learn More
+```bash
+npm run lint
+npm run typecheck
+npm test
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+None of them needs a key.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Read more
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- [Setup checklist](docs/SETUP_CHECKLIST.md): every key and where to get it
+- [Architecture](docs/ARCHITECTURE.md) and [Community Rush API](docs/RUSH_API.md)
+- [Product requirements](docs/PRD.md) and [brand system](docs/BRAND.md)
 
-## Deploy on Vercel
+## The other repositories
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| Repository | What it does |
+| --- | --- |
+| [bountixx-app](https://github.com/BOUNTIXX/bountixx-app) | The website: live Arenas, Community Rush pages, prize funding |
+| [bountixx-rush-contracts](https://github.com/BOUNTIXX/bountixx-rush-contracts) | The Soroban vault that holds and pays a prize |
+| [bountixx-rush-verifier](https://github.com/BOUNTIXX/bountixx-rush-verifier) | Signs the result and tells the vault to pay |
+| [bountixx-rush-sdk](https://github.com/BOUNTIXX/bountixx-rush-sdk) | Shared types, hashing and checks for all three, and for other sites |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.

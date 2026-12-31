@@ -32,3 +32,9 @@ jobs:
       - name: Type-check
         working-directory: bountixx-app
         run: npx tsc --noEmit
+      - name: Test
+        working-directory: bountixx-app
+        run: npm test
+      - name: Build
+        working-directory: bountixx-app
+        run: npm run build

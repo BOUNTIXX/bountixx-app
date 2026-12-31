@@ -192,7 +192,7 @@ function summarize(envOk, routeResult) {
     console.log("BLOCKER: Missing Clerk keys or sign-in/sign-up URL env vars.");
     console.log("  → Add NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY, CLERK_SECRET_KEY,");
     console.log("    NEXT_PUBLIC_CLERK_SIGN_IN_URL=/login, NEXT_PUBLIC_CLERK_SIGN_UP_URL=/signup");
-    console.log("  → See user_task.md for the full Vercel checklist.\n");
+    console.log("  → See docs/SETUP_CHECKLIST.md for the full Vercel checklist.\n");
   }
 
   if (routeResult.accountsDev) {

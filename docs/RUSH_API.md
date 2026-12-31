@@ -1,8 +1,9 @@
 # Community Rush manifest API
 
 The app owns organiser-facing campaign metadata. It uses
-`@bountixx/rush-sdk` for the manifest contract, but it does not hold Stellar
-keys, submit transactions, or invoke a Rush Vault.
+`@bountixx/rush-sdk` for the manifest contract. It never holds a Stellar key: it
+prepares Testnet transactions for a sponsor's own wallet, and the separate verifier
+authorizes payouts.
 
 ## Persistence model
 
@@ -56,7 +57,7 @@ Validation rules:
 
 - A `standard` Rush uses `CROWNS`, Bountixx's non-transferable points.
 - A `verified` Rush currently permits only sponsor-funded `XLM` on `TESTNET`
-  and requires deterministic results.
+  and requires deterministic results and one winner (`winner-takes-all`).
 - `PUBLIC` is rejected for verified campaigns in this release. A stored
   campaign is not proof of funding or a promise of a payout.
 - The shared SDK validates manifest invariants; the app also validates
@@ -113,12 +114,27 @@ of the following hold:
   arena ID match the attestation.
 
 The route stores the canonical proof object append-only and replays an exact
-result/signature pair safely. It does not invoke Soroban or represent a stored
-Proof Mark as a settled reward.
+result/signature pair safely. A stored Proof Mark alone is
+not a paid reward.
 
-When the app itself resolves a linked Arena, `requestArenaProofMark()` can
-send its persisted winner and submission IDs to the private verifier. It only
-runs if all deployment-only settings are present: `RUSH_VERIFIER_URL`,
-`RUSH_VERIFIER_SHARED_SECRET`, and `RUSH_VERIFIER_PUBLIC_KEY_PEM`. The bridge
-is a no-op when the verifier is not configured; it never lets an organiser or
-browser choose a winner or sign a result.
+When the app itself resolves a linked Arena, it sends the persisted winner and
+submission IDs to the private verifier, stores the signed Proof Mark, and asks the
+verifier to pay. This only runs if `RUSH_VERIFIER_URL`, `RUSH_VERIFIER_SHARED_SECRET`,
+and `RUSH_VERIFIER_PUBLIC_KEY_PEM` are all set. It never lets an organiser or browser
+choose a winner or sign a result.
+
+## Prize routes (Stellar Testnet)
+
+All of them answer `404` unless the campaign is published and `verified`.
+
+- `GET /api/rushes/:slug/vault` is public. It returns the live `vault` record with
+  `manifestMatches`, `tokenIsNativeXlm` and `amountMatches`, whether a Proof Mark exists
+  (`attested`), and the payout transaction (`settlementTx`).
+- `POST /api/rushes/:slug/vault/prepare` needs a signed-in user and takes
+  `{ "action": "fund" | "refund", "address": "G…" }`. It returns an unsigned `xdr`. The
+  amount, token, rules hash and refund date always come from the published campaign.
+- `POST /api/rushes/:slug/vault/submit` needs a signed-in user and takes
+  `{ "signedXdr": "…" }`. It refuses anything except one signed `fund` or `refund` call on
+  the Rush Vault for this campaign, waits for Stellar, and returns `transactionHash`.
+- `POST /api/rushes/:slug/settle` needs a signed-in user and takes no body. It retries the
+  Proof Mark and payout. The vault pays once, however often this is called.

@@ -78,6 +78,8 @@ export async function GET(req: Request) {
         judge0,
         piston,
       },
+      // Optional: Community Rush works without it, but no test prize can be paid.
+      rushPayouts: Boolean(process.env.RUSH_VERIFIER_URL && process.env.RUSH_VERIFIER_SHARED_SECRET && process.env.RUSH_VERIFIER_PUBLIC_KEY_PEM),
     },
     { status: ok ? 200 : 503 }
   );

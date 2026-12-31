@@ -1,4 +1,4 @@
-import vm from "node:vm";
+import { spawn } from "node:child_process";
 import { getLanguage } from "./languages";
 
 /**
@@ -9,7 +9,7 @@ import { getLanguage } from "./languages";
  *                  (default — supports every language Bountixx ships)
  *   2. Judge0   — set JUDGE0_URL (+ JUDGE0_KEY for RapidAPI)
  *   3. Piston   — set PISTON_URL to your self-hosted execute endpoint
- *   4. Built-in JavaScript VM — always available, JS/TS only
+ *   4. Built-in JavaScript runner in a locked-down child process, JS only
  */
 
 export interface RunResult {
@@ -29,59 +29,96 @@ const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
 const unb64 = (s: string | null | undefined) =>
   s ? Buffer.from(s, "base64").toString("utf8") : "";
 
-/** Built-in JS runner — no external service required. */
-async function runJavaScriptLocally(source: string, stdin: string): Promise<RunResult> {
-  const logs: string[] = [];
-  const errors: string[] = [];
+const LOCAL_TIMEOUT_MS = 5_000;
+const LOCAL_MAX_OUTPUT = 256 * 1024;
 
-  const sandbox: Record<string, unknown> = {
-    console: {
-      log: (...args: unknown[]) => logs.push(args.map(String).join(" ")),
-      error: (...args: unknown[]) => errors.push(args.map(String).join(" ")),
-    },
-    require: (id: string) => {
-      if (id === "fs") {
-        return {
-          readFileSync: (_fd: number, _enc?: string) => stdin,
-          readFile: (_p: string, _enc: string, cb: (e: null, d: string) => void) =>
-            cb(null, stdin),
-        };
-      }
-      throw new Error(`Module not allowed: ${id}`);
-    },
-    process: {
-      stdin: { read: () => stdin },
-      stdout: { write: (s: string) => { logs.push(String(s).replace(/\n$/, "")); } },
-    },
-    setTimeout,
-    clearTimeout,
-    Buffer,
-    String,
-    Number,
-    Array,
-    Object,
-    Math,
-    JSON,
-    parseInt,
-    parseFloat,
-    Error,
+/**
+ * Runs inside the child process below. The player's program only ever sees
+ * objects created inside its own context, and only one string comes back out.
+ */
+const SANDBOX = String.raw`
+const vm = require("node:vm");
+const { source, stdin, timeout } = JSON.parse(require("node:fs").readFileSync(0, "utf8"));
+const context = vm.createContext(Object.create(null), {
+  codeGeneration: { strings: false, wasm: false }, microtaskMode: "afterEvaluate",
+});
+const run = (code, name) => new vm.Script(code, { filename: name }).runInContext(context, { timeout });
+run("(" + function (stdin) {
+  const out = [], err = [], timers = [];
+  const text = (v) => typeof v === "string" ? v : v && typeof v === "object" ? JSON.stringify(v) ?? String(v) : String(v);
+  const line = (sink) => (...args) => { sink.push(args.map(text).join(" ") + "\n"); };
+  const fs = {
+    readFileSync: () => stdin,
+    readFile: (...args) => { args[args.length - 1](null, stdin); },
   };
+  globalThis.console = { log: line(out), info: line(out), warn: line(err), error: line(err) };
+  globalThis.require = (id) => {
+    if (id === "fs" || id === "node:fs") return fs;
+    throw new Error("Module not allowed: " + id);
+  };
+  globalThis.process = {
+    argv: [], env: {}, stdin: { read: () => stdin },
+    stdout: { write: (s) => { out.push(String(s)); return true; } },
+  };
+  let next = 1;
+  globalThis.setTimeout = (fn, delay = 0, ...args) => { timers.push({ id: next, at: Number(delay) || 0, fn, args }); return next++; };
+  globalThis.clearTimeout = (id) => { const i = timers.findIndex((t) => t.id === id); if (i >= 0) timers.splice(i, 1); };
+  Object.defineProperty(globalThis, "__step", { value: () => {
+    if (!timers.length) return false;
+    let first = 0;
+    timers.forEach((t, i) => { if (t.at < timers[first].at) first = i; });
+    const [timer] = timers.splice(first, 1);
+    timer.fn(...timer.args);
+    return true;
+  } });
+  Object.defineProperty(globalThis, "__result", { value: () => out.join("") + "\u0000" + err.join("") });
+} + ")(" + JSON.stringify(stdin) + ")", "setup.js");
+let failure = "";
+const deadline = Date.now() + timeout;
+try {
+  run(source, "main.js");
+  while (run("__step()", "timers.js") === true) if (Date.now() > deadline) throw new Error("Script execution timed out.");
+} catch (error) {
+  try { failure = String(error && error.message || error); } catch { failure = "The program failed."; }
+}
+const [stdout, stderr] = String(run("__result()", "result.js")).split("\u0000");
+process.stdout.write(JSON.stringify({ stdout, stderr, failure }));
+`;
 
-  try {
-    const script = new vm.Script(source);
-    const context = vm.createContext(sandbox);
-    script.runInContext(context, { timeout: 5000 });
-    return {
-      ok: errors.length === 0,
-      stdout: logs.join("\n").trim(),
-      stderr: errors.join("\n").trim(),
-      timedOut: false,
-    };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : String(err);
-    const timedOut = msg.toLowerCase().includes("timeout");
-    return { ok: false, stdout: logs.join("\n").trim(), stderr: msg, timedOut };
-  }
+/**
+ * Built-in JS runner, no external service required.
+ *
+ * node:vm alone is not a security boundary, so the player's code never runs in
+ * the server process: it gets a separate Node process with no environment
+ * variables (so no secrets), no file system, no child processes, a memory limit
+ * and a hard kill. Use JDoodle, Judge0 or Piston for a public deployment: this
+ * process still shares the server's network and CPU.
+ */
+export function runJavaScriptLocally(source: string, stdin: string): Promise<RunResult> {
+  return new Promise((resolve) => {
+    const child = spawn(process.execPath, ["--permission", "--max-old-space-size=64", "-e", SANDBOX], {
+      env: { NODE_ENV: "production" }, stdio: ["pipe", "pipe", "ignore"], timeout: LOCAL_TIMEOUT_MS + 2_000, killSignal: "SIGKILL",
+    });
+    let raw = "";
+    child.stdout.setEncoding("utf8");
+    child.stdout.on("data", (chunk: string) => {
+      raw += chunk;
+      if (raw.length > LOCAL_MAX_OUTPUT) child.kill("SIGKILL");
+    });
+    child.stdin.on("error", () => undefined);
+    child.on("error", () => resolve({ ok: false, stdout: "", stderr: "The code runner could not start.", timedOut: false }));
+    child.on("close", () => {
+      try {
+        const result = JSON.parse(raw) as { stdout: string; stderr: string; failure: string };
+        const timedOut = /timed out/i.test(result.failure);
+        const stderr = (result.failure || result.stderr).trim();
+        resolve({ ok: !stderr, stdout: result.stdout.trim(), stderr, timedOut });
+      } catch {
+        resolve({ ok: false, stdout: "", stderr: "The program used too much time, memory or output.", timedOut: true });
+      }
+    });
+    child.stdin.end(JSON.stringify({ source, stdin, timeout: LOCAL_TIMEOUT_MS }));
+  });
 }
 
 /** Detect compile / runtime failure heuristically from JDoodle's combined output. */

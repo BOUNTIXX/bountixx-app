@@ -11,7 +11,9 @@
     "db:migrate": "drizzle-kit migrate",
     "db:patch": "node scripts/migrate-db.mjs",
     "db:studio": "drizzle-kit studio",
-    "auth:diagnose": "node scripts/auth-diagnose.mjs"
+    "auth:diagnose": "node scripts/auth-diagnose.mjs",
+    "test": "node --conditions=react-server --import tsx --test \"src/**/*.test.ts\"",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.102.0",
@@ -21,6 +23,7 @@
     "@neondatabase/serverless": "^1.1.0",
     "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
+    "@stellar/freighter-api": "^6.0.2",
     "@stellar/stellar-sdk": "^17.4.0",
     "@types/three": "^0.184.1",
     "clsx": "^2.1.1",
@@ -52,6 +55,31 @@
     "eslint": "^9",
     "eslint-config-next": "16.2.7",
     "tailwindcss": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "tsx": "^4.22.4"
+  },
+  "overrides": {
+    "axios": "1.22.0",
+    "@stellar/freighter-api": {
+      "semver": "7.8.6"
+    },
+    "@firebase/firestore": {
+      "@grpc/grpc-js": "1.14.7"
+    },
+    "google-gax": {
+      "uuid": "11.1.1"
+    },
+    "gaxios": {
+      "uuid": "11.1.1"
+    },
+    "teeny-request": {
+      "uuid": "11.1.1"
+    },
+    "@esbuild-kit/core-utils": {
+      "esbuild": "0.25.12"
+    }
+  },
+  "engines": {
+    "node": ">=22.13"
   }
 }

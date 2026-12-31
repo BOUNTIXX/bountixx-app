@@ -1,4 +1,28 @@
-# Bountixx — Your setup checklist (human tasks)
+# Setup checklist
+
+`.env.example` lists every setting. This page says where to get them.
+
+## Community Rush prizes (Stellar Testnet)
+
+You only need this for Verified Rushes. Everything else works without it.
+
+1. In `bountixx-rush-contracts`, run `node scripts/testnet.mjs setup`
+   ([guide](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET.md)).
+   It deploys a vault and writes a private file with matching values for the app and the
+   verifier.
+2. Deploy `bountixx-rush-verifier` with its part of that file, its own Neon database, and
+   this app's address
+   ([guide](https://github.com/BOUNTIXX/bountixx-rush-verifier/blob/main/docs/DEPLOYMENT.md)).
+3. Add the app's part of that file here, and set `RUSH_VERIFIER_URL` to the verifier's
+   address. Redeploy.
+
+On Vercel, the SDK is a sibling folder, so set the install command to:
+
+```bash
+git clone https://github.com/BOUNTIXX/bountixx-rush-sdk.git ../bountixx-rush-sdk && npm ci --prefix ../bountixx-rush-sdk && npm run build --prefix ../bountixx-rush-sdk && npm ci
+```
+
+## Sign-in, database, AI and code running
 
 This app uses **Clerk** for authentication with **your custom** `/login` and `/signup` pages.
 If you see Clerk’s hosted page at `special-wolf-28.accounts.dev`, the steps below fix that.
@@ -64,7 +88,7 @@ Coding challenges run players' code against AI-generated test cases. **You need 
 | **1 (default)** | `JDOODLE_CLIENT_ID` + `JDOODLE_CLIENT_SECRET` | **JDoodle** — all supported languages, zero infra |
 | 2 | `JUDGE0_URL` (+ optional `JUDGE0_KEY`) | Judge0 — all supported languages |
 | 3 | `PISTON_URL` | Piston — all supported languages |
-| 4 (fallback) | *(none)* | **JavaScript / TypeScript only** via built-in Node VM |
+| 4 (fallback) | *(none)* | **JavaScript / TypeScript only** in a locked-down local process |
 
 Higher-priority runners win. **JDoodle is the recommended runner** — no servers to manage and supports every language out of the box.
 
@@ -267,7 +291,7 @@ Then in Bountixx: create a **coding** arena → **Run** in the editor → **Subm
 | `Connection refused` / timeout from Vercel | Piston not public HTTPS; open firewall port 443; check reverse proxy |
 | Works locally, fails on Vercel | `PISTON_URL` missing in **Production** env or you forgot to redeploy |
 | `Judge0` runs instead of Piston | Remove `JUDGE0_URL` if you only want Piston |
-| Only JS works | `PISTON_URL` unset — JS uses built-in VM; Python/etc. need Piston |
+| Only JS works | `PISTON_URL` unset — JS runs in a local process; Python/etc. need Piston |
 | emkc.org returns 401/403 | Public API needs a token Bountixx does not send — self-host instead |
 
 ---

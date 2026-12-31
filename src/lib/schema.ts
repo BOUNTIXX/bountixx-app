@@ -158,5 +158,8 @@ export const rushAttestations = pgTable("rush_attestations", {
   verifierKeyId: text("verifier_key_id").notNull(),
   signature: text("signature").notNull(),
   attestationJson: text("attestation_json").notNull(),
+  /** Set once the Testnet vault has paid the winner. */
+  settledAt: timestamp("settled_at"),
+  settlementTx: text("settlement_tx"),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });

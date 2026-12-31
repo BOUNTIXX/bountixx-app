@@ -154,6 +154,9 @@ export function buildRushManifest(
     if (manifest.resultPolicy !== "deterministic") {
       throw new RushManifestValidationError("A Verified Rush requires deterministic result policy.");
     }
+    if (manifest.payout !== "winner-takes-all") {
+      throw new RushManifestValidationError("A Verified Rush pays one winner. Choose winner takes all.");
+    }
   }
 
   const normalizedManifest: RushManifest = {

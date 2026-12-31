@@ -143,6 +143,7 @@ export function RushComposer({ draftSlug }: { draftSlug?: string }) {
       verification,
       amount: verification === "verified" ? "25" : previous.amount || "500",
       resultPolicy: verification === "verified" ? "deterministic" : previous.resultPolicy,
+      payout: verification === "verified" ? "winner-takes-all" : previous.payout,
     }));
   }
 
@@ -248,14 +249,14 @@ export function RushComposer({ draftSlug }: { draftSlug?: string }) {
                   const active = form.verification === kind;
                   return <button key={kind} type="button" onClick={() => setVerification(kind)} className={`rounded-xl border p-4 text-left transition ${active ? "border-[var(--brand-primary)] bg-[var(--void-tint)]" : "border-[var(--border-2)] bg-[var(--surface-inset)] hover:border-[var(--border-accent)]"}`}>
                     <span className="block font-body text-sm font-semibold text-haze">{kind === "standard" ? "Standard Rush" : "Verified Rush"}</span>
-                    <span className="mt-1.5 block font-body text-xs leading-relaxed text-haze-3">{kind === "standard" ? "Crowns, no wallet, social competition." : "Testnet XLM concept, deterministic result proof."}</span>
+                    <span className="mt-1.5 block font-body text-xs leading-relaxed text-haze-3">{kind === "standard" ? "Crowns, no wallet, social competition." : "Test XLM prize, signed result, automatic payout."}</span>
                   </button>;
                 })}
               </div>
-              {form.verification === "verified" ? <div className="mt-5 flex gap-3 rounded-xl border border-success/25 bg-success/5 p-4"><CircleAlert size={17} className="mt-0.5 shrink-0 text-success" /><p className="font-body text-sm leading-relaxed text-haze-2">This only publishes a Testnet XLM rules record. It does not fund a vault, connect a wallet, or promise a payout.</p></div> : null}
+              {form.verification === "verified" ? <div className="mt-5 flex gap-3 rounded-xl border border-success/25 bg-success/5 p-4"><CircleAlert size={17} className="mt-0.5 shrink-0 text-success" /><p className="font-body text-sm leading-relaxed text-haze-2">Publishing locks these rules. It does not move any money: once it is published, a sponsor can lock the test XLM prize from the Rush page with their own Freighter wallet.</p></div> : null}
               <div className="mt-5 grid gap-5 sm:grid-cols-3">
                 <Field label={form.verification === "verified" ? "XLM amount" : "Crowns"}><input required inputMode="decimal" value={form.amount} onChange={(e) => update("amount", e.target.value)} className={inputClass} /></Field>
-                <Field label="Payout structure"><select value={form.payout} onChange={(e) => update("payout", e.target.value as FormState["payout"])} className={inputClass}><option value="ranked">Ranked</option><option value="winner-takes-all">Winner takes all</option></select></Field>
+                <Field label="Payout structure"><select disabled={form.verification === "verified"} value={form.payout} onChange={(e) => update("payout", e.target.value as FormState["payout"])} className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}><option value="ranked">Ranked</option><option value="winner-takes-all">Winner takes all</option></select></Field>
                 <Field label="Result policy"><select disabled={form.verification === "verified"} value={form.resultPolicy} onChange={(e) => update("resultPolicy", e.target.value as FormState["resultPolicy"])} className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}><option value="deterministic">Deterministic</option><option value="organizer-reviewed">Organiser reviewed</option></select></Field>
               </div>
             </section>
@@ -264,7 +265,7 @@ export function RushComposer({ draftSlug }: { draftSlug?: string }) {
           <aside className="h-fit rounded-2xl border border-[var(--border-1)] bg-[var(--surface-inset)] p-5 lg:sticky lg:top-24">
             <p className="font-mono text-[10px] uppercase tracking-[0.15em] text-haze-3">Release check</p>
             <h2 className="mt-3 font-display text-xl text-haze">Rules before rewards.</h2>
-            <ul className="mt-5 space-y-3 font-body text-sm leading-relaxed text-haze-2"><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Drafts are private to you.</li><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Publishing records an immutable manifest hash.</li><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Verified is Testnet-only until the full settlement path exists.</li></ul>
+            <ul className="mt-5 space-y-3 font-body text-sm leading-relaxed text-haze-2"><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Drafts are private to you.</li><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Publishing records an immutable manifest hash.</li><li className="flex gap-2"><CheckCircle2 size={16} className="mt-0.5 shrink-0 text-success" />Verified Rushes use Stellar Testnet money only.</li></ul>
             {error ? <p role="alert" className="mt-5 rounded-lg border border-danger/30 bg-danger/10 p-3 font-body text-sm text-danger">{error}</p> : null}
             <div className="mt-7 space-y-3"><Button type="submit" loading={saving} onClick={() => { intentRef.current = "draft"; }} variant="secondary" fullWidth><Save size={16} /> Save private draft</Button><Button type="submit" loading={saving} onClick={() => { intentRef.current = "publish"; }} fullWidth><FileLock2 size={16} /> Publish and lock</Button></div>
           </aside>

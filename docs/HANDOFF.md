@@ -1,8 +1,7 @@
 # Workspace Handoff
 
-For the complete multi-repository state, read `../../Bountixx_HANDOFF.md` when working
-inside the Drips workspace. This repository's source of product intent remains
-`PRD.md`, `BRAND.md`, `ARCHITECTURE.md`, and `IMPLEMENTATION_PLAN.md`.
+This repository's source of product intent is `PRD.md`, `BRAND.md`,
+`ARCHITECTURE.md`, and `IMPLEMENTATION_PLAN.md`.
 
 ## App baseline
 
@@ -44,12 +43,18 @@ inside the Drips workspace. This repository's source of product intent remains
 - `users.stellar_address` is an optional, user-managed Stellar public key for
   Testnet reward receipt. It is validated as a `G…` public address through
   `PATCH /api/wallet`; Bountixx never receives or stores any private key.
-- `requestArenaProofMark()` connects an ended, linked Arena to the verifier
-  using server-only `RUSH_VERIFIER_URL`, `RUSH_VERIFIER_SHARED_SECRET`, and
-  `RUSH_VERIFIER_PUBLIC_KEY_PEM`. It derives the winner from persisted scored
-  submissions and does nothing unless all verifier settings and the winner's
-  public recipient are present. Do not add a browser or organiser shortcut to
-  submit an arbitrary result.
+- `scheduleArenaPayout()` connects an ended, linked Arena to the verifier using
+  server-only `RUSH_VERIFIER_URL`, `RUSH_VERIFIER_SHARED_SECRET`, and
+  `RUSH_VERIFIER_PUBLIC_KEY_PEM`. It runs after the response is sent, derives the
+  winner from persisted scored submissions, stores the Proof Mark, and then asks the
+  verifier to pay. It does nothing unless all verifier settings and the winner's
+  public recipient are present. Do not add a browser or organiser shortcut to submit
+  an arbitrary result.
+- `POST /api/rushes/[slug]/settle` retries that same flow. It takes no input, so it is
+  safe for any signed-in person to press.
+- Sponsors lock and recover prizes from the Rush page. The server builds the
+  transaction from the published rules (`prepareVaultTransaction`), Freighter signs it,
+  and the server sends it only if it is a signed `fund` or `refund` for that campaign.
 - `GET /api/internal/rush-manifests/[campaignId]?arenaId=...` is a private
   verifier-only reader for a published, locked Verified Rush. It uses the
   deployment secret `RUSH_VERIFIER_MANIFEST_SECRET`; set the verifier's
@@ -64,8 +69,6 @@ See `docs/RUSH_API.md` for the request contract and validation boundary.
 
 ## Do next
 
-Deploy the verifier with a durable manifest reader, atomic idempotency store,
-and secret-managed key, then configure the app's private bridge variables.
-Do not add Testnet settlement controls until a verifier-backed proof has been
-independently exercised. Do not present a preview campaign as a live Stellar
-event.
+Deploy the verifier and set the app's `RUSH_VERIFIER_*` values (see
+`docs/SETUP_CHECKLIST.md`). Until then the app refuses to lock prizes, because nobody
+could be paid. Do not present a preview campaign as a live Stellar event.

@@ -40,7 +40,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
  */
 export async function POST(req: Request, { params }: { params: Promise<{ slug: string }> }) {
   const secret = process.env.RUSH_VERIFIER_INGEST_SECRET;
-  const publicKey = process.env.RUSH_VERIFIER_PUBLIC_KEY_PEM;
+  const publicKey = process.env.RUSH_VERIFIER_PUBLIC_KEY_PEM?.replaceAll("\\n", "\n");
   if (!secret || !publicKey) return NextResponse.json({ error: "Verifier ingestion is not configured." }, { status: 503 });
   if (!isVerifierRequestAuthorized(req.headers.get("authorization"), secret)) return NextResponse.json({ error: "Unauthorized." }, { status: 401 });
 

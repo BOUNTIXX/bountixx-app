@@ -20,7 +20,8 @@ Before opening a pull request:
 
 ```bash
 npm run lint
-npx tsc --noEmit
+npm run typecheck
+npm test
 npm run build
 ```
 
@@ -30,7 +31,7 @@ Arena play.
 
 ## Ground rules
 
-- Read `PROJECT_CONTEXT.md` (or `docs/PRD.md` in the app) before changing behaviour.
+- Read `docs/PRD.md` before changing behaviour.
 - Never commit secrets: no Stellar secret keys, PEM private keys, Bearer
   secrets, or database URLs. Use `.env.example` for variable names only.
 - Stellar **Testnet only**. Do not add Mainnet configuration.

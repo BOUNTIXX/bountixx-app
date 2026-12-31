@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
-import { Plus, Minus, Save, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Plus, Minus, Save, ShieldCheck, ShoppingBag, Wallet } from "lucide-react";
 import { AppLayout } from "@/components/layout/AppLayout";
 import { Button } from "@/components/ui/Button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { CrownMark } from "@/components/BountixxLogo";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
+import { connectFreighter } from "@/lib/freighter";
 import { useToast } from "@/components/ui/Toast";
 import { AppPage } from "@/components/landing/_section";
 
@@ -114,6 +115,14 @@ export default function WalletPage() {
     }
   }
 
+  async function fillFromFreighter() {
+    try {
+      setStellarAddress(await connectFreighter());
+    } catch (error) {
+      toast({ type: "error", title: "Freighter not connected", message: error instanceof Error ? error.message : "Please try again." });
+    }
+  }
+
   async function saveStellarRecipient() {
     setSavingStellarAddress(true);
     try {
@@ -181,7 +190,8 @@ export default function WalletPage() {
                 </div>
               </div>
               <div className="mt-5 flex flex-col gap-3 sm:flex-row">
-                <input value={stellarAddress} onChange={(event) => setStellarAddress(event.target.value.toUpperCase())} maxLength={56} placeholder="G… (Stellar Testnet public key)" className="min-w-0 flex-1 rounded-xl border border-[var(--border-2)] bg-[var(--surface-inset)] px-4 py-3 font-mono text-sm text-haze outline-none transition focus:border-success focus:shadow-[0_0_0_3px_rgba(110,231,183,0.15)] placeholder:font-body placeholder:text-haze-3" />
+                <input value={stellarAddress} onChange={(event) => setStellarAddress(event.target.value.toUpperCase())} maxLength={56} aria-label="Stellar Testnet public key" placeholder="G… (Stellar Testnet public key)" className="min-w-0 flex-1 rounded-xl border border-[var(--border-2)] bg-[var(--surface-inset)] px-4 py-3 font-mono text-sm text-haze outline-none transition focus:border-success focus:shadow-[0_0_0_3px_rgba(110,231,183,0.15)] placeholder:font-body placeholder:text-haze-3" />
+                <Button type="button" variant="ghost" onClick={fillFromFreighter} className="shrink-0"><Wallet size={16} /> Use Freighter</Button>
                 <Button type="button" variant="secondary" onClick={saveStellarRecipient} loading={savingStellarAddress} className="shrink-0"><Save size={16} /> Save recipient</Button>
               </div>
             </section>
