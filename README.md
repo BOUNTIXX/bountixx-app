@@ -1,6 +1,19 @@
-# Bountixx App
+<div align="center">
+
+<img src=".github/assets/logo.png" alt="Bountixx logo" width="145" />
+
+# Bountixx
+
+Turn a written idea into a live contest, with a prize that is locked before anyone plays.
 
 [![CI](https://github.com/BOUNTIXX/bountixx-app/actions/workflows/ci.yml/badge.svg)](https://github.com/BOUNTIXX/bountixx-app/actions/workflows/ci.yml)
+[![Licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_only-7C5CFF.svg)](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md)
+[![Telegram](https://img.shields.io/badge/Telegram-@cjstixx12-26A5E4.svg)](https://t.me/cjstixx12)
+
+<b>App</b> · <a href="https://github.com/BOUNTIXX/bountixx-rush-contracts">Contracts</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-sdk">SDK</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-verifier">Verifier</a> · <a href="https://github.com/BOUNTIXX/bountixx-app/blob/main/docs/SUMMARY.md">Guide</a>
+
+</div>
 
 Bountixx turns a written idea into a live contest. Someone types a challenge, the app
 builds an Arena from it, friends compete at the same time, and the first correct result
@@ -30,6 +43,25 @@ A full run on Testnet, with a link to every transaction, is in the
 
 The verifier is trusted to report the right winner. The vault makes sure the prize is
 real, matches the published rules, and is paid only once.
+
+## How the parts connect
+
+```mermaid
+flowchart LR
+  Sponsor -->|locks the prize with their own wallet| Vault[(Rush Vault on Stellar Testnet)]
+  Players --> App[bountixx-app]
+  App --> AppDB[(App database)]
+  App -->|finished result| Verifier[bountixx-rush-verifier]
+  Verifier -->|reads the locked rules| App
+  Verifier --> VerDB[(Verifier database)]
+  Verifier -->|pays the winner once| Vault
+  App -->|reads the prize through Stellar RPC| Vault
+  SDK[bountixx-rush-sdk] -.->|same rules and checks| App
+  SDK -.-> Verifier
+```
+
+Stellar is used for the one part that needs it: showing that the prize exists before the
+contest, and paying it without the organiser having to send it by hand.
 
 ## Run it on your computer
 
@@ -66,6 +98,8 @@ None of them needs a key.
 
 ## Read more
 
+- [The guide](docs/SUMMARY.md): how it all works, for players, sponsors, organisers and
+  developers
 - [Setup checklist](docs/SETUP_CHECKLIST.md): every key and where to get it
 - [Architecture](docs/ARCHITECTURE.md) and [Community Rush API](docs/RUSH_API.md)
 - [Product requirements](docs/PRD.md) and [brand system](docs/BRAND.md)
@@ -79,4 +113,25 @@ None of them needs a key.
 | [bountixx-rush-verifier](https://github.com/BOUNTIXX/bountixx-rush-verifier) | Signs the result and tells the vault to pay |
 | [bountixx-rush-sdk](https://github.com/BOUNTIXX/bountixx-rush-sdk) | Shared types, hashing and checks for all three, and for other sites |
 
-Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md). MIT licensed.
+## Contributing
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) first, then pick an open issue. Ask on the issue
+before starting if anything is unclear. Everyone follows the
+[code of conduct](CODE_OF_CONDUCT.md).
+
+## Maintainer
+
+| Name | GitHub | Contact |
+| --- | --- | --- |
+| cjay | [@Cjay-Cyber-2](https://github.com/Cjay-Cyber-2) | Telegram [@cjstixx12](https://t.me/cjstixx12) |
+
+[![Contributors](https://contrib.rocks/image?repo=BOUNTIXX/bountixx-app)](https://github.com/BOUNTIXX/bountixx-app/graphs/contributors)
+
+## Security
+
+Not audited, and Stellar Testnet only. Report a problem privately, as
+[SECURITY.md](SECURITY.md) explains.
+
+## Licence
+
+[MIT](LICENSE)
