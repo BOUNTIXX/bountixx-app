@@ -12,10 +12,10 @@ type StatItem = {
 };
 
 const BASE_STATS: StatItem[] = [
-  { value: null, label: "Entry fee", special: "100" },
+  { value: null, label: "Coins to enter", special: "100" },
   { value: null, label: "Players online", special: null },
   { value: null, label: "Challenge types", special: "7+" },
-  { value: null, label: "To compete", special: "FREE" },
+  { value: null, label: "To host", special: "FREE" },
 ];
 
 export function Stats() {

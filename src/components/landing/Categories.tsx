@@ -10,28 +10,28 @@ const CATEGORIES = [
     desc: "Functions, algorithms, and data structures in a sandboxed editor. JavaScript and Python supported.",
     sample: "fn reverse(s) -> s[::-1]",
     win: "First to pass all 20 hidden tests",
-    partial: "Scored by percentage of test cases passed",
+    partial: "Nobody passes: every entry fee is refunded",
   },
   {
     label: "Trivia",
-    desc: "General knowledge, pop culture, and history. The correct answer is hashed and locked before anyone enters the room.",
+    desc: "General knowledge, pop culture, and history. The correct answer is set before anyone enters the room.",
     sample: "In what year did...?",
     win: "First correct submission wins",
-    partial: "No partial credit — correct or incorrect",
+    partial: "No partial credit",
   },
   {
     label: "Logic",
     desc: "Puzzles, riddles, and lateral thinking. The answer is objective. The trap is always the obvious choice.",
     sample: "If A < B and B < C...",
     win: "First correct submission wins",
-    partial: "Closest numeric or text match on timeout",
+    partial: "Nobody solves it: every entry fee is refunded",
   },
   {
     label: "Math",
     desc: "Speed arithmetic, equations, and proofs. Pure calculation against opponents who are exactly as fast as you.",
     sample: "the sum of x squared plus y",
     win: "First correct submission wins",
-    partial: "Closest numeric value on timeout",
+    partial: "Nobody solves it: every entry fee is refunded",
   },
 ] as const;
 

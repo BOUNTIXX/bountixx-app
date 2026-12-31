@@ -13,16 +13,13 @@ import {
   LandingSection,
   SectionIntro,
 } from "@/components/landing/_section";
-import { ENTRY_FEE, ENTRY_FEE_SUMMARY, HOSTING_FREE_SUMMARY } from "@/lib/coins";
-import { Trophy, Medal, CheckCircle, Flame, UserPlus, Star } from "lucide-react";
+import { ENTRY_FEE, ENTRY_FEE_SUMMARY, HOSTING_FREE_SUMMARY, STARTER_COINS } from "@/lib/coins";
+import { Trophy, CheckCircle, Star } from "lucide-react";
 
 const EARN = [
-  { icon: Trophy, label: "Win 1st place", value: "100–500 coins", desc: "Prize scales with room size and bounty tier" },
-  { icon: Medal, label: "Place 2nd / 3rd", value: "30–50% / 10–20%", desc: "Offered in rooms with 5+ / 10+ participants" },
-  { icon: CheckCircle, label: "Complete a room", value: "+10 coins", desc: "Consolation reward for finishing any room" },
-  { icon: Flame, label: "Daily streaks", value: "5/day + 50 bonus", desc: "Earn 5 coins daily. Day 7 streak pays 50 bonus" },
-  { icon: UserPlus, label: "Invite referral", value: "+30 coins", desc: "When a friend signs up and plays their first room" },
-  { icon: Star, label: "Rank milestones", value: "100–500 coins", desc: "One-time payout upon crossing each rank threshold" },
+  { icon: Star, label: "Sign up", value: `${STARTER_COINS.toLocaleString("en-US")} coins`, desc: "Given once to every new account" },
+  { icon: Trophy, label: "Win the Arena", value: `${ENTRY_FEE} per competitor`, desc: "The winner takes the whole pool" },
+  { icon: CheckCircle, label: "Nobody wins", value: "Full refund", desc: "Every entry fee goes back to the player who paid it" },
 ] as const;
 
 const BUNDLES: {
@@ -54,7 +51,7 @@ export function CoinEconomy() {
             </>
           }
           description={`${HOSTING_FREE_SUMMARY} ${ENTRY_FEE_SUMMARY}`}
-          extra="Coins are non-transferable values inside Bountixx. They drive progression and competitive stake, not cash transactions."
+          extra="Coins only work inside Bountixx. They cannot be sent to other players or turned into cash."
           align="center"
           className="mb-0"
         />

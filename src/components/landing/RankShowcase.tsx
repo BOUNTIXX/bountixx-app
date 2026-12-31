@@ -5,11 +5,11 @@ import { motion, useInView, useReducedMotion } from "framer-motion";
 import { Accent, CenteredSectionIntro, LANDING_SURFACE, LandingSection } from "@/components/landing/_section";
 
 const RANKS = [
-  { num: "01", name: "RECRUIT", xp: "0", reward: null, unlock: "Standard rooms", height: 18 },
-  { num: "02", name: "CHALLENGER", xp: "500", reward: "+100", unlock: "Silver bounty rooms", height: 34 },
-  { num: "03", name: "ELITE", xp: "2,000", reward: "+250", unlock: "Gold rooms · profile badge", height: 52 },
-  { num: "04", name: "CHAMPION", xp: "7,500", reward: "+500", unlock: "Mythic rooms · avatar frame", height: 72 },
-  { num: "05", name: "LEGENDARY", xp: "20,000", reward: "+1,500", unlock: "Legendary badge · exclusive sticker", height: 100 },
+  { num: "01", name: "RECRUIT", xp: "0", note: "Everyone starts here", height: 18 },
+  { num: "02", name: "CHALLENGER", xp: "500", note: "About 3 wins", height: 34 },
+  { num: "03", name: "ELITE", xp: "2,000", note: "About 10 wins", height: 52 },
+  { num: "04", name: "CHAMPION", xp: "7,500", note: "About 38 wins", height: 72 },
+  { num: "05", name: "LEGENDARY", xp: "20,000", note: "About 100 wins", height: 100 },
 ] as const;
 
 function rankOpacity(i: number) {
@@ -25,13 +25,13 @@ export function RankShowcase() {
     <LandingSection id="ranks" variant="raised">
       <div ref={ref} className="w-full">
         <CenteredSectionIntro
-          eyebrow="5 ranks, 20,000 XP ceiling"
+          eyebrow="5 ranks"
           title={
             <>
               Rise through <Accent>the ranks.</Accent>
             </>
           }
-          description="Win, place, or just finish — XP accrues either way. Each rank unlocks bigger bounty tiers and a one-time coin payout the moment you cross it."
+          description="A win earns 200 XP. Playing without winning earns 25. Your rank shows on your profile."
         />
 
         <div className="hidden md:grid grid-cols-5 gap-[clamp(1rem,2vw,2rem)] items-end" style={{ minHeight: "clamp(22rem, 35vw, 28rem)" }}>
@@ -48,15 +48,9 @@ export function RankShowcase() {
                   {rank.name}
                 </p>
                 <p className="font-rajdhani text-[13px] text-haze-3 leading-[1.75] mb-5 min-h-[3em] px-2">
-                  {rank.unlock}
+                  {rank.note}
                 </p>
                 <p className="font-space-mono text-[11px] text-haze-2 tabular-nums">{rank.xp} XP</p>
-                <p
-                  className="font-space-mono text-[12px] tabular-nums mt-2"
-                  style={{ color: rank.reward ? "var(--crown)" : "var(--border-2)" }}
-                >
-                  {rank.reward ? `${rank.reward} ◈` : "\u00a0"}
-                </p>
               </div>
 
               <motion.div
@@ -97,13 +91,7 @@ export function RankShowcase() {
                 <span className="font-space-mono text-[11px] text-haze-2 tabular-nums">{rank.xp} XP</span>
               </div>
               <div className="flex items-baseline justify-between gap-4 pt-2">
-                <p className="font-rajdhani text-[13px] text-haze-3 leading-[1.75] text-left">{rank.unlock}</p>
-                <span
-                  className="font-space-mono text-[12px] tabular-nums shrink-0"
-                  style={{ color: rank.reward ? "var(--crown)" : "var(--border-2)" }}
-                >
-                  {rank.reward ? `${rank.reward} ◈` : ""}
-                </span>
+                <p className="font-rajdhani text-[13px] text-haze-3 leading-[1.75] text-left">{rank.note}</p>
               </div>
             </div>
           ))}

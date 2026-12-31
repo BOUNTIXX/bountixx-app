@@ -19,22 +19,22 @@ const ANTI_CHEAT = [
   {
     icon: Shield,
     label: "Paste blocked",
-    note: "Clipboard paste is disabled for the full live arena — coding and trivia.",
+    note: "Clipboard paste is switched off while an Arena is live.",
   },
   {
     icon: Eye,
     label: "Tab monitoring",
-    note: "Leaving the arena tab disqualifies you instantly — no second chances.",
+    note: "Leaving the Arena tab disqualifies you straight away.",
   },
   {
     icon: Monitor,
     label: "Split view & side panels",
-    note: "Chrome split view, AI sidebars, and right-click assistant panels are detected — with a warning before removal.",
+    note: "Split view and side panels are looked for. You get a warning before removal.",
   },
   {
     icon: Box,
     label: "Sandbox execution",
-    note: "Every submission runs in an isolated container. 5s timeout, 128MB RAM cap.",
+    note: "Submitted code runs in a sandbox kept apart from the site, with a time limit.",
   },
 ] as const;
 
