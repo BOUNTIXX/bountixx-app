@@ -31,17 +31,15 @@ export function maxBountyPool(playerCap: number): number {
 /** Stored balance for the unlimited-coins owner account. */
 export const UNLIMITED_COINS_BALANCE = 9_999_999;
 
-export const UNLIMITED_COINS_EMAIL = (
-  process.env.ADMIN_EMAIL ?? "chijiokejoseph2022@gmail.com"
-).toLowerCase();
-
 export function normalizeEmail(email: string | null | undefined): string | null {
   const trimmed = email?.trim().toLowerCase();
   return trimmed || null;
 }
 
+/** Only the account named in ADMIN_EMAIL. With that unset, nobody is unlimited. */
 export function isUnlimitedCoinsEmail(email: string | null | undefined): boolean {
-  return normalizeEmail(email) === UNLIMITED_COINS_EMAIL;
+  const owner = normalizeEmail(process.env.ADMIN_EMAIL);
+  return owner !== null && normalizeEmail(email) === owner;
 }
 
 /** Hosts referee — they never pay entry. Unlimited owner never pays entry. */
