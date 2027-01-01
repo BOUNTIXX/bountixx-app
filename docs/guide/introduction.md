@@ -9,7 +9,6 @@ and the winner is paid without the organiser having to send anything.
 
 > Bountixx prizes are on Stellar Testnet. Testnet money is free test money with no cash
 > value. The code has not been audited. Bountixx is not run or endorsed by Stellar.
->
 > Sponsor prizes are not switched on yet at [bountixx-app.vercel.app](https://bountixx-app.vercel.app).
 > The full prize path has been run on Testnet, and
 > [the record of that run](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md)
