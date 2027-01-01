@@ -45,16 +45,15 @@ const steps = [
   [
     "rush campaign enums",
     () => sql`
-      DO $$ BEGIN
+      DO $$ BEGIN BEGIN
         CREATE TYPE rush_campaign_status AS ENUM ('draft', 'published', 'archived');
       EXCEPTION
         WHEN duplicate_object THEN null;
-      END $$;
-      DO $$ BEGIN
+      END; BEGIN
         CREATE TYPE rush_verification AS ENUM ('standard', 'verified');
       EXCEPTION
         WHEN duplicate_object THEN null;
-      END $$;
+      END; END $$;
     `,
   ],
   [

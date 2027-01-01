@@ -78,6 +78,13 @@
       "when": 1798675200000,
       "tag": "0010_add_rush_settlement",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1798761600000,
+      "tag": "0011_catch_up_fresh_databases",
+      "breakpoints": true
     }
   ]
 }

@@ -1,6 +1,11 @@
 import { neon } from "@neondatabase/serverless";
 import { getDatabaseUrl } from "./db";
 
+const APP_TABLES = [
+  "users", "rooms", "test_cases", "room_players", "submissions", "coin_transactions", "achievements",
+  "invites", "push_tokens", "dismissed_recent_rooms", "rush_campaigns", "rush_attestations",
+];
+
 let schemaPromise: Promise<void> | null = null;
 
 async function safeStep(label: string, run: () => Promise<unknown>): Promise<void> {
@@ -78,16 +83,15 @@ async function runSchemaStatements(): Promise<void> {
   );
   await safeStep("rush_campaign enums", () =>
     sql`
-      DO $$ BEGIN
+      DO $$ BEGIN BEGIN
         CREATE TYPE rush_campaign_status AS ENUM ('draft', 'published', 'archived');
       EXCEPTION
         WHEN duplicate_object THEN null;
-      END $$;
-      DO $$ BEGIN
+      END; BEGIN
         CREATE TYPE rush_verification AS ENUM ('standard', 'verified');
       EXCEPTION
         WHEN duplicate_object THEN null;
-      END $$;
+      END; END $$;
     `,
   );
   await safeStep("rush_campaigns table", () =>
@@ -132,6 +136,16 @@ async function runSchemaStatements(): Promise<void> {
   );
   await safeStep("rush_attestations.settled_at", () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settled_at timestamp`);
   await safeStep("rush_attestations.settlement_tx", () => sql`ALTER TABLE rush_attestations ADD COLUMN IF NOT EXISTS settlement_tx text`);
+}
+
+/** Names the tables this app cannot run without that the database does not have. */
+export async function missingTables(): Promise<string[]> {
+  const url = getDatabaseUrl();
+  if (!url) throw new Error("DATABASE_URL is not set");
+  const rows = await neon(url)`
+    SELECT name FROM unnest(${APP_TABLES}::text[]) AS name WHERE to_regclass('public.' || name) IS NULL
+  `;
+  return rows.map((row) => String(row.name));
 }
 
 /** Ensures Neon has columns required by the current app code. */

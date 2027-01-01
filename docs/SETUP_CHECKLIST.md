@@ -311,15 +311,17 @@ Pick **one** provider. If you use Judge0, leave `PISTON_URL` unset.
 
 Leave `PISTON_URL` and `JUDGE0_URL` unset. Players can run/submit **JavaScript** arenas only. All other coding languages show “execution not configured”.
 
-### Database migration (run once)
+### Database tables
 
-The schema gained `language` and `starter_code` columns on `rooms` (used to match the task room to the challenge). Apply migrations from your machine with `DATABASE_URL` set:
+On Vercel there is nothing to run. Every production deploy creates missing tables and applies new migrations before the build (`vercel-build` runs `scripts/deploy-db.mjs`). Preview deploys leave the database alone.
+
+For a database on your own machine, set `DATABASE_URL` and run:
 
 ```bash
-npm run db:migrate    # or: npx drizzle-kit push
+npm run db:deploy
 ```
 
-The migration uses `ADD COLUMN IF NOT EXISTS`, so it is safe on an existing database.
+If the tables were first made by hand, the script leaves them as they are and tells you to run `npm run db:patch`.
 
 Use Neon’s **pooled** connection string in `DATABASE_URL` (host contains `-pooler`) for Vercel serverless. It must include `?sslmode=require`.
 

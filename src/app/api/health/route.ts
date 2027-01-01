@@ -1,11 +1,12 @@
 export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
+import { coinShop } from "@/lib/coinShop";
 import { clerkAuthHealth } from "@/lib/requireAuth";
 import { pingDatabase, getDatabaseUrl } from "@/lib/db";
 import { activeAiProvider } from "@/lib/aiAnalyse";
 import { groqApiKeyCount, hasGroqApiKeys } from "@/lib/groqKeys";
-import { ensureDatabaseSchema } from "@/lib/ensureSchema";
+import { ensureDatabaseSchema, missingTables } from "@/lib/ensureSchema";
 
 export async function GET(req: Request) {
   const clerkSecret = Boolean(process.env.CLERK_SECRET_KEY?.trim());
@@ -34,7 +35,9 @@ export async function GET(req: Request) {
   if (databaseUrl && dbProbe.ok) {
     try {
       await ensureDatabaseSchema();
-      schemaOk = true;
+      const missing = await missingTables();
+      schemaOk = missing.length === 0;
+      if (!schemaOk) schemaError = `Missing tables: ${missing.join(", ")}. Redeploy, or run npm run db:deploy.`;
     } catch (err) {
       schemaError = err instanceof Error ? err.message : String(err);
     }
@@ -80,6 +83,8 @@ export async function GET(req: Request) {
       },
       // Optional: Community Rush works without it, but no test prize can be paid.
       rushPayouts: Boolean(process.env.RUSH_VERIFIER_URL && process.env.RUSH_VERIFIER_SHARED_SECRET && process.env.RUSH_VERIFIER_PUBLIC_KEY_PEM),
+      // Optional: without payment keys, players use starter coins and winnings.
+      coinShop: coinShop(),
     },
     { status: ok ? 200 : 503 }
   );
