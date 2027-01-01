@@ -11,7 +11,7 @@ Turn a written idea into a live contest, with a prize that is locked before anyo
 [![Stellar Testnet](https://img.shields.io/badge/Stellar-Testnet_only-7C5CFF.svg)](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md)
 [![Telegram](https://img.shields.io/badge/Telegram-@cjstixx12-26A5E4.svg)](https://t.me/cjstixx12)
 
-<b>App</b> · <a href="https://github.com/BOUNTIXX/bountixx-rush-contracts">Contracts</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-sdk">SDK</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-verifier">Verifier</a> · <a href="https://github.com/BOUNTIXX/bountixx-app/blob/main/docs/SUMMARY.md">Guide</a>
+<b>App</b> · <a href="https://github.com/BOUNTIXX/bountixx-rush-contracts">Contracts</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-sdk">SDK</a> · <a href="https://github.com/BOUNTIXX/bountixx-rush-verifier">Verifier</a> · <a href="https://bountixx.github.io/bountixx-app/">Guide</a> · <a href="https://bountixx-app.vercel.app">Live site</a>
 
 </div>
 
@@ -98,7 +98,7 @@ None of them needs a key.
 
 ## Read more
 
-- [The guide](docs/SUMMARY.md): how it all works, for players, sponsors, organisers and
+- [The guide](https://bountixx.github.io/bountixx-app/): how it all works, for players, sponsors, organisers and
   developers
 - [Setup checklist](docs/SETUP_CHECKLIST.md): every key and where to get it
 - [Architecture](docs/ARCHITECTURE.md) and [Community Rush API](docs/RUSH_API.md)

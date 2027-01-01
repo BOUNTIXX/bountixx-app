@@ -9,6 +9,27 @@
 | `bountixx-rush-verifier` | Deterministic scoring adapters and result-attestation service. |
 | `bountixx-rush-sdk` | Public TypeScript types and client helpers for integrating Community Rush. |
 
+## Where each part runs
+
+```mermaid
+flowchart LR
+  P[Player or organiser] --> A[bountixx-app on Vercel]
+  A --> C[Clerk: sign-in]
+  A --> D[(Neon: app database)]
+  A --> Q[Groq or Gemini: writes the questions]
+  S[Sponsor with Freighter] --> A
+  S -->|signs fund or refund| V[Rush Vault on Stellar Testnet]
+  A -->|reads the prize| V
+  A -.->|sends the result| R[bountixx-rush-verifier]
+  R -.-> E[(Neon: verifier database)]
+  R -.->|pays the winner| V
+```
+
+Solid lines are the website itself. Dotted lines need the verifier, which is not hosted yet,
+so sponsor prizes are switched off on the live site. Everything else works without it. The
+verifier has its own host and database so the website never holds a key that can release a
+prize.
+
 ## Verified Rush flow
 
 1. An organizer configures a Community Rush in the app.
