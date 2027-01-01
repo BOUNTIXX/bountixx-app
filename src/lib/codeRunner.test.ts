@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { runJavaScriptLocally as run } from "./codeRunner";
+import { runJavaScriptLocally as run, runnableLanguages } from "./codeRunner";
 
 process.env.PRETEND_SECRET = "do-not-leak";
 
@@ -42,4 +42,13 @@ test("player code cannot reach the server's secrets, files or processes", async 
 test("one program cannot exhaust the server's memory", async () => {
   const result = await run('const a = []; while (true) a.push(new Array(1e6).fill("x"));', "");
   assert.equal(result.ok, false);
+});
+
+test("only offers languages this deployment can judge", () => {
+  const keys = ["JDOODLE_CLIENT_ID", "JDOODLE_CLIENT_SECRET", "JUDGE0_URL", "PISTON_URL"];
+  for (const key of keys) delete process.env[key];
+  assert.deepEqual(runnableLanguages(), ["javascript"]);
+  process.env.PISTON_URL = "https://piston.invalid";
+  assert.ok(runnableLanguages().includes("python"));
+  delete process.env.PISTON_URL;
 });

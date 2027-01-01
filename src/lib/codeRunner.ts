@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { getLanguage } from "./languages";
+import { getLanguage, LANGUAGE_KEYS, type LanguageKey } from "./languages";
 
 /**
  * Code execution layer.
@@ -22,7 +22,12 @@ export interface RunResult {
 export function codeExecutionEnabled(language?: string): boolean {
   if (process.env.JDOODLE_CLIENT_ID && process.env.JDOODLE_CLIENT_SECRET) return true;
   if (process.env.JUDGE0_URL || process.env.PISTON_URL) return true;
-  return language === "javascript" || language === "typescript" || !language;
+  return language === "javascript" || !language;
+}
+
+/** Languages this deployment can judge, so an arena is never opened in one it can't. */
+export function runnableLanguages(): LanguageKey[] {
+  return LANGUAGE_KEYS.filter((key) => codeExecutionEnabled(key));
 }
 
 const b64 = (s: string) => Buffer.from(s, "utf8").toString("base64");
@@ -318,7 +323,7 @@ export async function runCode(opts: {
   if (process.env.PISTON_URL) {
     return runWithPiston(lang, opts.source, opts.stdin);
   }
-  if (lang === "javascript" || lang === "typescript") {
+  if (lang === "javascript") {
     return runJavaScriptLocally(opts.source, opts.stdin);
   }
 

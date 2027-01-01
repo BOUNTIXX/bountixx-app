@@ -1,7 +1,8 @@
 import "server-only";
 
-import { LANGUAGE_KEYS, isLanguageKey, type LanguageKey } from "./languages";
+import { LANGUAGES, LANGUAGE_KEYS, isLanguageKey, type LanguageKey } from "./languages";
 import { isAiRateLimitError } from "./apiErrors";
+import { runnableLanguages } from "./codeRunner";
 import {
   GroqApiError,
   hasGroqApiKeys,
@@ -23,6 +24,8 @@ export type AnalysisResult = {
   taskNormalised: string;
   // Coding-only:
   language?: LanguageKey | null;
+  /** Languages this deployment can judge, for the host's language picker. */
+  runnableLanguages?: LanguageKey[];
   ioFormat?: string;
   starterCode?: string;
   publicTests?: { input: string; expectedOutput: string }[];
@@ -590,7 +593,23 @@ export async function analyseChallenge(
     }
   }
 
+  if (analysis.category === "coding") {
+    limitToRunnableLanguages(analysis, runnableLanguages());
+  }
+
   return analysis;
+}
+
+/** Ask the host to choose again when the task names a language we can't judge here. */
+export function limitToRunnableLanguages(analysis: AnalysisResult, runnable: LanguageKey[]): void {
+  analysis.runnableLanguages = runnable;
+  const labels = runnable.map((key) => LANGUAGES[key].label);
+  if (isLanguageKey(analysis.language) && !runnable.includes(analysis.language)) {
+    analysis.needsClarification = true;
+    analysis.clarificationReason = `${LANGUAGES[analysis.language].label} can't be judged here yet. Available now: ${labels.join(", ")}.`;
+    analysis.language = null;
+  }
+  if (analysis.needsClarification) analysis.suggestions = labels;
 }
 
 export function activeAiProvider(): Provider | null {

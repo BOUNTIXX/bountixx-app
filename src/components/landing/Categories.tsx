@@ -7,8 +7,8 @@ import { CenteredSectionIntro, LANDING_CARD_GRID_2, LANDING_SURFACE, LandingSect
 const CATEGORIES = [
   {
     label: "Coding",
-    desc: "Functions, algorithms, and data structures in a sandboxed editor. JavaScript and Python supported.",
-    sample: "fn reverse(s) -> s[::-1]",
+    desc: "Functions, algorithms, and data structures in a sandboxed editor. JavaScript is ready to play today.",
+    sample: "const reverse = (s) => ...",
     win: "First to pass all 20 hidden tests",
     partial: "Nobody passes: every entry fee is refunded",
   },

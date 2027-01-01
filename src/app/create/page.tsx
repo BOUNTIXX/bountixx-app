@@ -31,6 +31,7 @@ interface AIAnalysis {
   difficulty: Difficulty;
   taskNormalised: string;
   language?: LanguageKey | null;
+  runnableLanguages?: LanguageKey[];
   ioFormat?: string;
   starterCode?: string;
   publicTests?: { input: string; expectedOutput: string }[];
@@ -260,7 +261,9 @@ function QuestionCard({
 }) {
   const catColor = q.analysis ? (CAT_COLORS[q.analysis.category] ?? "#9B8FC0") : "#4A3F70";
   void arenaName;
-  const [pickLang, setPickLang] = useState<LanguageKey>("python");
+  const languageChoices = q.analysis?.runnableLanguages ?? LANGUAGE_KEYS;
+  const [pickedLang, setPickLang] = useState<LanguageKey | null>(null);
+  const pickLang = pickedLang && languageChoices.includes(pickedLang) ? pickedLang : languageChoices[0];
   const skipChangeRef = useRef(false);
   const prevTaskRef = useRef(q.taskRaw);
 
@@ -353,7 +356,7 @@ function QuestionCard({
                 Pick the language for this challenge
               </p>
               <div className="flex flex-wrap gap-2 mb-4">
-                {LANGUAGE_KEYS.map((k) => (
+                {languageChoices.map((k) => (
                   <button
                     key={k}
                     type="button"
@@ -436,7 +439,7 @@ function QuestionCard({
                   className="bg-[var(--surface-inset)] border border-[var(--border-1)] text-haze-2 font-mono text-sm px-3 py-2 rounded-lg focus:outline-none focus:border-[var(--brand-primary)]"
                   aria-label="Change language"
                 >
-                  {LANGUAGE_KEYS.map((k) => (
+                  {languageChoices.map((k) => (
                     <option key={k} value={k}>{LANGUAGES[k].label}</option>
                   ))}
                 </select>

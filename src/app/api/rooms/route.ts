@@ -9,6 +9,8 @@ import { getSession, unauthorized, sessionUnavailable } from "@/lib/getSession";
 import { requireClerkAuth } from "@/lib/requireAuth";
 import { ensureDatabaseSchema } from "@/lib/ensureSchema";
 import { isConcreteAnswer } from "@/lib/aiAnalyse";
+import { codeExecutionEnabled } from "@/lib/codeRunner";
+import { getLanguage } from "@/lib/languages";
 import { normalizeTimerSeconds } from "@/lib/arenaTimer";
 import { randomUUID } from "crypto";
 
@@ -121,6 +123,12 @@ export async function POST(req: Request) {
       const category = question.category;
       if (!category) {
         return NextResponse.json({ error: `Question ${index + 1} is missing a category` }, { status: 400 });
+      }
+      if (category === "coding" && !codeExecutionEnabled(question.language)) {
+        return NextResponse.json(
+          { error: `Question ${index + 1} uses ${getLanguage(question.language).label}, which can't be judged here yet` },
+          { status: 400 },
+        );
       }
       if (["trivia", "logic", "math"].includes(category)) {
         const answer = question.canonicalAnswer?.trim() ?? "";
