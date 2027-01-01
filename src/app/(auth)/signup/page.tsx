@@ -21,6 +21,7 @@ import {
   OAuthButton,
 } from "@/components/auth/AuthFormShell";
 import { slideUp } from "@/lib/animations";
+import { PHONE_AUTH_ENABLED } from "@/lib/authMethods";
 
 type Method = "email-password" | "email-link" | "phone-otp";
 
@@ -206,7 +207,9 @@ export default function SignupPage() {
   const methodTabs: { id: Method; label: string; icon: React.ReactNode }[] = [
     { id: "email-password", label: "Password", icon: <Lock size={13} /> },
     { id: "email-link", label: "Magic link", icon: <Mail size={13} /> },
-    { id: "phone-otp", label: "Phone", icon: <Phone size={13} /> },
+    ...(PHONE_AUTH_ENABLED
+      ? [{ id: "phone-otp" as const, label: "Phone", icon: <Phone size={13} /> }]
+      : []),
   ];
 
   if (loading || user) return null;

@@ -32,7 +32,7 @@ If you see Clerk’s hosted page at `special-wolf-28.accounts.dev`, the steps be
 ## What the code already does (you do NOT need to code this)
 
 - Custom Bountixx login/signup UI at `/login` and `/signup`
-- Google, GitHub, email/password, magic link, and phone OTP via Clerk
+- Google, GitHub, email/password and magic link via Clerk (phone codes too, once switched on)
 - OAuth callback at `/sso-callback` (not Clerk’s hosted portal)
 - Google OAuth “finish sign up” page at `/signup/continue` (terms / extra fields)
 - Protected routes via Clerk middleware (`proxy.ts`)
@@ -388,7 +388,7 @@ Add your production domain (e.g. `bountixx-app.vercel.app` or your custom domain
 Enable what your UI supports:
 - Email address ✓
 - Password ✓
-- Phone number ✓ (if using phone OTP tab)
+- Phone number: leave off unless you want phone codes. To show the Phone tab, turn it on here and set `NEXT_PUBLIC_ENABLE_PHONE_AUTH=true`
 - Username (optional — we store display username in app DB)
 
 ### E. Account Portal (why you saw accounts.dev)
