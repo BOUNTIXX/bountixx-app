@@ -105,6 +105,10 @@ export function TopNav() {
     }
   }
 
+  // Public pages such as /rush use this bar too, so a visitor needs a way in
+  // rather than an empty balance and a sign-out button.
+  const signedOut = !authLoading && !user;
+
   const initials = profile?.username
     ? profile.username.slice(0, 2).toUpperCase()
     : user?.displayName
@@ -151,6 +155,23 @@ export function TopNav() {
           </nav>
 
           <div className="flex items-center justify-end gap-2 sm:gap-3 shrink-0 ml-auto">
+            {signedOut ? (
+              <div className="hidden xl:flex items-center gap-3 shrink-0">
+                <ThemeToggle />
+                <Link
+                  href="/login"
+                  className="cursor-target text-sm font-medium text-haze-2 hover:text-haze px-3 py-2 transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  className="cursor-target text-sm font-semibold text-white bg-[var(--brand-primary)] hover:opacity-90 rounded-lg px-4 py-2 transition-opacity"
+                >
+                  Get started
+                </Link>
+              </div>
+            ) : (
             <div className="hidden xl:flex items-center gap-2 sm:gap-3 shrink-0">
               <div className="flex items-center gap-1.5 bg-[var(--surface-inset)] border border-[var(--border-2)] rounded-full px-3 py-1.5">
                 <span className="text-coin-gold text-xs" aria-hidden>◈</span>
@@ -185,6 +206,7 @@ export function TopNav() {
                 {signingOut ? "…" : "Sign out"}
               </button>
             </div>
+            )}
 
             <ThemeToggle className="xl:hidden" />
 
@@ -229,6 +251,24 @@ export function TopNav() {
                 </Link>
               );
             })}
+            {signedOut ? (
+              <div className="flex items-center gap-3 py-4">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 text-center text-sm font-medium text-haze border border-[var(--border-2)] rounded-lg px-4 py-2.5"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  href="/signup"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex-1 text-center text-sm font-semibold text-white bg-[var(--brand-primary)] rounded-lg px-4 py-2.5"
+                >
+                  Get started
+                </Link>
+              </div>
+            ) : (
             <div className="flex items-center justify-between py-4">
               <div className="flex items-center gap-1.5 bg-[var(--surface-inset)] border border-[var(--border-2)] rounded-full px-3 py-1.5">
                 <span className="text-coin-gold text-xs">◈</span>
@@ -248,6 +288,7 @@ export function TopNav() {
                 Sign out
               </button>
             </div>
+            )}
             </div>
           </motion.div>
         )}

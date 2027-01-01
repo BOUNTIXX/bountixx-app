@@ -125,15 +125,15 @@ export default function CommunityRushPage() {
               const Icon = trackIcon[track.kind];
               const tone = trackTone[track.kind];
               return (
-                <article key={track.title} className="group relative min-h-72 overflow-hidden rounded-2xl border border-[var(--border-1)] bg-[var(--surface-inset)] p-6 transition-colors hover:border-[var(--border-accent)]">
+                <article key={track.title} className="group relative flex min-h-72 flex-col overflow-hidden rounded-2xl border border-[var(--border-1)] bg-[var(--surface-inset)] p-6 transition-colors hover:border-[var(--border-accent)]">
                   <span className="font-mono text-[10px] tracking-[0.14em] text-haze-3">0{index + 1}</span>
                   <div className="mt-8 flex h-11 w-11 items-center justify-center rounded-xl border" style={{ background: tone.background, borderColor: tone.border, color: tone.color }}>
                     <Icon size={19} aria-hidden />
                   </div>
                   <p className="mt-6 font-mono text-[10px] font-semibold uppercase tracking-[0.15em] text-haze-3">{track.kind}</p>
                   <h3 className="mt-2 font-display text-lg leading-tight text-haze">{track.title}</h3>
-                  <p className="mt-3 font-body text-sm leading-relaxed text-haze-2">{track.description}</p>
-                  <div className="absolute bottom-6 left-6 right-6 flex items-center justify-between border-t border-[var(--border-1)] pt-4 font-mono text-[10px] uppercase tracking-wider text-haze-3">
+                  <p className="mt-3 font-body text-sm leading-relaxed text-haze-2 mb-6">{track.description}</p>
+                  <div className="mt-auto flex items-center justify-between border-t border-[var(--border-1)] pt-4 font-mono text-[10px] uppercase tracking-wider text-haze-3">
                     <span>{track.time}</span>
                     <span className="text-coin-gold">+{track.points} Crowns</span>
                   </div>
