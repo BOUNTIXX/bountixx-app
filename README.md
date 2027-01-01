@@ -63,7 +63,7 @@ flowchart LR
 Stellar is used for the one part that needs it: showing that the prize exists before the
 contest, and paying it without the organiser having to send it by hand.
 
-## Run it on your computer
+## Quick start
 
 You need Node 22.13 or newer.
 
