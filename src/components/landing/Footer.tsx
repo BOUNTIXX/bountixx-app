@@ -18,7 +18,7 @@ export function Footer() {
           className="flex flex-col items-center justify-center gap-4 sm:gap-5 pt-[clamp(2rem,4vw,3rem)] text-center"
           style={{ borderTop: "1px solid var(--border-1)" }}
         >
-          <p className="font-mono text-[10px] text-haze-3">© 2026 Bountixx. All rights reserved.</p>
+          <p className="font-mono text-[10px] text-haze-3">© {new Date().getFullYear()} Bountixx. All rights reserved.</p>
           <p className="text-xs text-haze-3">Built for champions</p>
         </div>
       </div>
