@@ -60,6 +60,8 @@ function LoginForm() {
   const [phone, setPhone] = useState("");
   const [otp, setOtp] = useState("");
   const phoneIdRef = useRef<string | null>(null);
+  const [deviceCheckEmail, setDeviceCheckEmail] = useState<string | null>(null);
+  const [deviceCode, setDeviceCode] = useState("");
 
   function resetMethod(m: Method) {
     setMethod(m);
@@ -67,6 +69,8 @@ function LoginForm() {
     setOtp("");
     setLinkSent(false);
     setOtpSent(false);
+    setDeviceCheckEmail(null);
+    setDeviceCode("");
   }
 
   async function handleOAuth(provider: "google" | "github") {
@@ -104,8 +108,41 @@ function LoginForm() {
       if (res.status === "complete") {
         await setActive({ session: res.createdSessionId });
         window.location.href = nextPath;
+        return;
+      }
+      // A right password on a device Clerk hasn't seen before still needs an emailed code.
+      const factor =
+        res.status === "needs_client_trust" || res.status === "needs_second_factor"
+          ? res.supportedSecondFactors?.find((f) => f.strategy === "email_code")
+          : undefined;
+      if (factor && "emailAddressId" in factor) {
+        await signIn.prepareSecondFactor({
+          strategy: "email_code",
+          emailAddressId: factor.emailAddressId,
+        });
+        setDeviceCheckEmail(factor.safeIdentifier);
       } else {
-        setError("Additional verification is required. Try a magic link or contact support.");
+        setError("We need to check it's you in another way. Try a magic link instead.");
+      }
+      setPending(false);
+    } catch (err) {
+      setError(clerkError(err));
+      setPending(false);
+    }
+  }
+
+  async function handleDeviceCode(e: React.FormEvent) {
+    e.preventDefault();
+    if (!isLoaded || !signIn) return;
+    setPending(true);
+    setError("");
+    try {
+      const res = await signIn.attemptSecondFactor({ strategy: "email_code", code: deviceCode });
+      if (res.status === "complete") {
+        await setActive({ session: res.createdSessionId });
+        window.location.href = nextPath;
+      } else {
+        setError("That code didn't work. Please try again.");
         setPending(false);
       }
     } catch (err) {
@@ -230,7 +267,24 @@ function LoginForm() {
           <MethodTabs tabs={methodTabs} active={method} onChange={resetMethod} />
         </motion.div>
 
-        {method === "email-password" && (
+        {method === "email-password" && deviceCheckEmail !== null && (
+          <motion.form key="ep-device" variants={slideUp} initial="hidden" animate="show" onSubmit={handleDeviceCode} className="flex flex-col gap-5 text-center">
+            <p className="font-display text-xl text-haze">New device</p>
+            <p className="text-haze-2 text-sm leading-relaxed">
+              We sent a 6-digit code to <span className="text-plum font-medium">{deviceCheckEmail}</span> to check it&apos;s you.
+            </p>
+            <input type="text" inputMode="numeric" autoComplete="one-time-code" aria-label="6-digit code" placeholder="000000" value={deviceCode} onChange={(e) => setDeviceCode(e.target.value)} maxLength={6} className="bx-input text-center tracking-[0.4em]" />
+            {error && <AuthError message={error} />}
+            <Button variant="primary" size="lg" fullWidth magnetic disabled={pending}>
+              {pending ? "Checking…" : "Sign in"}
+            </Button>
+            <button type="button" onClick={() => resetMethod("email-password")} className="text-sm text-haze-3 hover:text-plum hover:underline">
+              Use a different email
+            </button>
+          </motion.form>
+        )}
+
+        {method === "email-password" && deviceCheckEmail === null && (
           <motion.form key="ep" variants={slideUp} initial="hidden" animate="show" onSubmit={handleEmailPassword} className="flex flex-col gap-5">
             <div>
               <label className="bx-label" htmlFor="login-email">Email</label>

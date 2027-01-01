@@ -25,7 +25,7 @@ git clone https://github.com/BOUNTIXX/bountixx-rush-sdk.git ../bountixx-rush-sdk
 ## Sign-in, database, AI and code running
 
 This app uses **Clerk** for authentication with **your custom** `/login` and `/signup` pages.
-If you see Clerk’s hosted page at `special-wolf-28.accounts.dev`, the steps below fix that.
+If you see Clerk’s hosted page at an `accounts.dev` address, the steps below fix that.
 
 ---
 
@@ -349,7 +349,7 @@ These were for the old Firebase auth system. **Clerk replaced them for login.**
 
 ## Step 2 — Configure Clerk Dashboard
 
-Go to [https://dashboard.clerk.com](https://dashboard.clerk.com) → your app (**special-wolf-28**).
+Go to [https://dashboard.clerk.com](https://dashboard.clerk.com) → your app.
 
 ### A. Paths (most important)
 
@@ -386,8 +386,9 @@ Add your production domain (e.g. `bountixx-app.vercel.app` or your custom domain
 **User & Authentication → Email, Phone, Username**
 
 Enable what your UI supports:
-- Email address ✓
-- Password ✓
+- Email address ✓, with **Email verification code** and **Email verification link** both on (the Magic link tab on the sign-in page uses the link)
+- Password ✓. Clerk asks for a password on every email sign-up, so the sign-up page has no Magic link tab. If you change the minimum length, change the hint on the sign-up page too
+- Device Trust can stay on: a sign-in from a new device asks for a code sent by email
 - Phone number: leave off unless you want phone codes. To show the Phone tab, turn it on here and set `NEXT_PUBLIC_ENABLE_PHONE_AUTH=true`
 - Username (optional — we store display username in app DB)
 
@@ -395,7 +396,7 @@ Enable what your UI supports:
 
 **Account Portal** is Clerk’s hosted UI. Your app uses **custom pages** instead.
 
-You do **not** need to disable Account Portal, but you must complete Step 1 (env vars) and Step 2A (paths). Without those, Clerk falls back to `https://special-wolf-28.accounts.dev/sign-up`.
+You do **not** need to disable Account Portal, but you must complete Step 1 (env vars) and Step 2A (paths). Without those, Clerk falls back to `the `accounts.dev` address`.
 
 ### F. Google sign-up — legal terms & extra fields
 

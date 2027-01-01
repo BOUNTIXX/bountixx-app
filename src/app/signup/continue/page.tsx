@@ -115,7 +115,7 @@ export default function SignupContinuePage() {
           <motion.div variants={slideUp}>
             <h1 className="font-zen-dots text-2xl text-haze mb-2">FINISH SIGN UP</h1>
             <p className="font-rajdhani text-sm text-haze-2 mb-8">
-              Google verified you — one more step to enter the arena.
+              One more step to enter the arena.
             </p>
           </motion.div>
 

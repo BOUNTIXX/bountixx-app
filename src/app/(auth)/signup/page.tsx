@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Eye, EyeOff, Mail, Lock, Phone } from "lucide-react";
+import { Eye, EyeOff, Lock, Phone } from "lucide-react";
 import { useSignUp, useSignIn } from "@clerk/nextjs/legacy";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { clerkOAuthUrls, readNextParam } from "@/lib/clerkOAuth";
@@ -23,7 +23,7 @@ import {
 import { slideUp } from "@/lib/animations";
 import { PHONE_AUTH_ENABLED } from "@/lib/authMethods";
 
-type Method = "email-password" | "email-link" | "phone-otp";
+type Method = "email-password" | "phone-otp";
 
 function getNext(): string {
   if (typeof window === "undefined") return "/dashboard";
@@ -43,7 +43,6 @@ export default function SignupPage() {
   const [method, setMethod] = useState<Method>("email-password");
   const [show, setShow] = useState(false);
   const [pending, setPending] = useState(false);
-  const [linkSent, setLinkSent] = useState(false);
   const [otpSent, setOtpSent] = useState(false);
   const [verifyEmail, setVerifyEmail] = useState(false);
   const [error, setError] = useState("");
@@ -68,7 +67,6 @@ export default function SignupPage() {
     setError("");
     setOtp("");
     setEmailCode("");
-    setLinkSent(false);
     setOtpSent(false);
     setVerifyEmail(false);
   }
@@ -138,33 +136,6 @@ export default function SignupPage() {
     }
   }
 
-  async function handleSendEmailLink(e: React.FormEvent) {
-    e.preventDefault();
-    if (!isLoaded || !signUp) return;
-    setPending(true);
-    setError("");
-    try {
-      await signUp.create({
-        emailAddress: email,
-        unsafeMetadata: username ? { username } : undefined,
-      });
-      setLinkSent(true);
-      setPending(false);
-      const { startEmailLinkFlow } = signUp.createEmailLinkFlow();
-      const res = await startEmailLinkFlow({
-        redirectUrl: `${window.location.origin}/sso-callback?next=${encodeURIComponent(nextPath)}`,
-      });
-      if (res.status === "complete") {
-        await setActive({ session: res.createdSessionId });
-        window.location.href = getNext();
-      }
-    } catch (err) {
-      setError(clerkError(err));
-      setLinkSent(false);
-      setPending(false);
-    }
-  }
-
   async function handleSendPhoneOtp(e: React.FormEvent) {
     e.preventDefault();
     if (!isLoaded || !signUp) return;
@@ -206,7 +177,6 @@ export default function SignupPage() {
 
   const methodTabs: { id: Method; label: string; icon: React.ReactNode }[] = [
     { id: "email-password", label: "Password", icon: <Lock size={13} /> },
-    { id: "email-link", label: "Magic link", icon: <Mail size={13} /> },
     ...(PHONE_AUTH_ENABLED
       ? [{ id: "phone-otp" as const, label: "Phone", icon: <Phone size={13} /> }]
       : []),
@@ -242,7 +212,7 @@ export default function SignupPage() {
 
         <AuthDivider />
 
-        {!verifyEmail && (
+        {!verifyEmail && methodTabs.length > 1 && (
           <motion.div variants={slideUp}>
             <MethodTabs tabs={methodTabs} active={method} onChange={resetMethod} />
           </motion.div>
@@ -261,11 +231,14 @@ export default function SignupPage() {
             <div>
               <label className="bx-label" htmlFor="signup-password">Password</label>
               <div className="relative">
-                <input id="signup-password" type={show ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bx-input pr-12" />
+                <input id="signup-password" aria-describedby="signup-password-hint" autoComplete="new-password" type={show ? "text" : "password"} placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} className="bx-input pr-12" />
                 <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-haze-3 hover:text-haze-2 transition-colors">
                   {show ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
+              <p id="signup-password-hint" className="text-xs text-haze-3 mt-2">
+                At least 15 characters. A few random words work well.
+              </p>
             </div>
             {error && <AuthError message={error} />}
             <div id="clerk-captcha" />
@@ -290,36 +263,6 @@ export default function SignupPage() {
               Use a different email
             </button>
           </motion.form>
-        )}
-
-        {method === "email-link" && !linkSent && (
-          <motion.form key="el" variants={slideUp} initial="hidden" animate="show" onSubmit={handleSendEmailLink} className="flex flex-col gap-5">
-            <div>
-              <label className="bx-label" htmlFor="signup-link-username">Username</label>
-              <input id="signup-link-username" type="text" placeholder="arena_name" value={username} onChange={(e) => setUsername(e.target.value)} className="bx-input" />
-            </div>
-            <div>
-              <label className="bx-label" htmlFor="signup-link-email">Email</label>
-              <input id="signup-link-email" type="email" placeholder="you@arena.com" value={email} onChange={(e) => setEmail(e.target.value)} className="bx-input" />
-            </div>
-            {error && <AuthError message={error} />}
-            <div id="clerk-captcha" />
-            <Button variant="primary" size="lg" fullWidth magnetic disabled={pending}>
-              {pending ? "Sending…" : "Send magic link"}
-            </Button>
-          </motion.form>
-        )}
-
-        {method === "email-link" && linkSent && (
-          <motion.div key="el-sent" variants={slideUp} initial="hidden" animate="show" className="text-center py-4">
-            <p className="font-display text-xl text-haze mb-3">Check your inbox</p>
-            <p className="text-haze-2 text-sm mb-6 leading-relaxed">
-              We sent a sign-in link to <span className="text-plum font-medium">{email}</span>.
-            </p>
-            <button type="button" onClick={() => setLinkSent(false)} className="text-sm text-haze-3 hover:text-plum hover:underline">
-              Use a different email
-            </button>
-          </motion.div>
         )}
 
         {method === "phone-otp" && (
