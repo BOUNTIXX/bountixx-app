@@ -6,9 +6,11 @@ import { AIEngine } from "@/components/landing/AIEngine";
 import { RankShowcase } from "@/components/landing/RankShowcase";
 import { CoinEconomy } from "@/components/landing/CoinEconomy";
 import { FinalCTA } from "@/components/landing/FinalCTA";
+import { coinShop } from "@/lib/coinShop";
 import { Footer } from "@/components/landing/Footer";
 
 export default function LandingPage() {
+  const shop = coinShop();
   return (
     <main className="bg-cosmos text-haze">
       <LandingNav />
@@ -19,7 +21,7 @@ export default function LandingPage() {
       <Categories />
       <AIEngine />
       <RankShowcase />
-      <CoinEconomy />
+      <CoinEconomy showBundles={shop.paystack || shop.stripe} />
       <FinalCTA />
       <Footer />
     </main>

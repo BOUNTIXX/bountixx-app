@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { readVaultCampaign } from "@/lib/rushVault";
 import { publishedVerifiedCampaign } from "@/lib/rushVaultCampaign";
+import { rushPayoutsOn } from "@/lib/rushVerifierBridge";
 import { rushAttestations } from "@/lib/schema";
 
 /**
@@ -22,7 +23,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
       readVaultCampaign(campaign),
       db.select({ settlementTx: rushAttestations.settlementTx }).from(rushAttestations).where(eq(rushAttestations.campaignId, campaign.campaignId)).limit(1),
     ]);
-    return NextResponse.json({ vault, attested: Boolean(proof), settlementTx: proof?.settlementTx ?? null });
+    return NextResponse.json({ vault, payoutsOn: rushPayoutsOn(), attested: Boolean(proof), settlementTx: proof?.settlementTx ?? null });
   } catch (err) {
     console.error("[GET /api/rushes/[slug]/vault]", err);
     return NextResponse.json({ error: "The Testnet vault could not be read right now." }, { status: 502 });

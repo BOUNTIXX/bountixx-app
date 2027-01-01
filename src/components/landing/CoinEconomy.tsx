@@ -36,7 +36,8 @@ const BUNDLES: {
   { label: "Legendary", coins: 5500, price: "$27.99", desc: "Top tier for community hosts" },
 ];
 
-export function CoinEconomy() {
+/** Bundles are only worth showing on a site that can sell them. */
+export function CoinEconomy({ showBundles }: { showBundles: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, margin: "-10% 0px" });
 
@@ -95,7 +96,7 @@ export function CoinEconomy() {
           </motion.div>
         </div>
 
-        <div className={`w-full max-w-5xl mx-auto ${LANDING_DIVIDER_TOP} ${LANDING_SUBSTACK}`}>
+        {showBundles ? <div className={`w-full max-w-5xl mx-auto ${LANDING_DIVIDER_TOP} ${LANDING_SUBSTACK}`}>
           <div className="flex flex-col items-center justify-center gap-5 text-center">
             <h3 className="font-zen-dots text-2xl md:text-3xl text-haze">Coin Bundles</h3>
             <span className="font-space-mono text-[9px] tracking-[2px] uppercase text-haze-3">
@@ -135,7 +136,7 @@ export function CoinEconomy() {
               </motion.div>
             ))}
           </motion.div>
-        </div>
+        </div> : null}
       </div>
     </LandingSection>
   );

@@ -3,6 +3,7 @@ export const dynamic = "force-dynamic";
 import { NextResponse } from "next/server";
 import Stripe from "stripe";
 import { getSession, unauthorized } from "@/lib/getSession";
+import { coinShop, coinShopClosed } from "@/lib/coinShop";
 
 type BundleId = "starter" | "challenger" | "elite" | "champion" | "legendary";
 
@@ -17,6 +18,7 @@ const BUNDLES: Record<BundleId, { coins: number; amountCents: number; label: str
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (!coinShop().stripe) return coinShopClosed();
 
   const body = await request.json() as { bundleId?: string };
   const bundleId = body.bundleId as BundleId;

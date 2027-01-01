@@ -36,6 +36,11 @@ function verifierConfig(): Verifier | null {
   return url && sharedSecret && publicKey ? { url, sharedSecret, publicKey } : null;
 }
 
+/** Whether this site can pay test prizes at all. */
+export function rushPayoutsOn(): boolean {
+  return verifierConfig() !== null && Boolean(process.env.NEXT_PUBLIC_RUSH_VAULT_TESTNET_ID);
+}
+
 async function callVerifier(verifier: Verifier, path: string, payload: unknown, timeoutMs: number) {
   const response = await fetch(`${verifier.url}${path}`, {
     method: "POST",

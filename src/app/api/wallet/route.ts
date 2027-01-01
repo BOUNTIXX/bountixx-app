@@ -6,6 +6,7 @@ import { coinTransactions, users } from "@/lib/schema";
 import { eq, desc } from "drizzle-orm";
 import { isStellarAccountAddress } from "@bountixx/rush-sdk";
 import { getSession, unauthorized } from "@/lib/getSession";
+import { coinShop } from "@/lib/coinShop";
 
 export async function GET(req: Request) {
   const session = await getSession(req);
@@ -22,6 +23,7 @@ export async function GET(req: Request) {
     balance: session.coinsBalance,
     stellarAddress: session.stellarAddress,
     transactions,
+    coinShop: coinShop(),
   });
 }
 

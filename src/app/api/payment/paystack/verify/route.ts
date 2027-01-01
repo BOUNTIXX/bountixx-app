@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { users, coinTransactions } from "@/lib/schema";
 import { eq, sql } from "drizzle-orm";
 import { getSession, unauthorized } from "@/lib/getSession";
+import { coinShop, coinShopClosed } from "@/lib/coinShop";
 import { randomUUID } from "crypto";
 
 type BundleId = "starter" | "challenger" | "elite" | "champion" | "legendary";
@@ -20,6 +21,7 @@ const BUNDLES: Record<BundleId, { coins: number; amountKobo: number }> = {
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (!coinShop().paystack) return coinShopClosed();
 
   const body = await request.json() as { reference?: string };
   if (!body.reference) {

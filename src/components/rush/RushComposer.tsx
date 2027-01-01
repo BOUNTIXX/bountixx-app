@@ -106,7 +106,7 @@ function Field({ label, help, children }: { label: string; help?: string; childr
 
 const inputClass = "w-full rounded-xl border border-[var(--border-2)] bg-[var(--surface-inset)] px-4 py-3 font-body text-sm text-haze outline-none transition focus:border-[var(--brand-primary)] focus:shadow-[0_0_0_3px_var(--focus-ring)] placeholder:text-haze-3";
 
-export function RushComposer({ draftSlug }: { draftSlug?: string }) {
+export function RushComposer({ draftSlug, payoutsOn }: { draftSlug?: string; payoutsOn: boolean }) {
   const router = useRouter();
   const intentRef = useRef<"draft" | "publish">("draft");
   const [form, setForm] = useState<FormState>(defaultState);
@@ -253,7 +253,7 @@ export function RushComposer({ draftSlug }: { draftSlug?: string }) {
                   </button>;
                 })}
               </div>
-              {form.verification === "verified" ? <div className="mt-5 flex gap-3 rounded-xl border border-success/25 bg-success/5 p-4"><CircleAlert size={17} className="mt-0.5 shrink-0 text-success" /><p className="font-body text-sm leading-relaxed text-haze-2">Publishing locks these rules. It does not move any money: once it is published, a sponsor can lock the test XLM prize from the Rush page with their own Freighter wallet.</p></div> : null}
+              {form.verification === "verified" ? <div className="mt-5 flex gap-3 rounded-xl border border-success/25 bg-success/5 p-4"><CircleAlert size={17} className="mt-0.5 shrink-0 text-success" /><p className="font-body text-sm leading-relaxed text-haze-2">{payoutsOn ? "Publishing locks these rules. It does not move any money: once it is published, a sponsor can lock the test XLM prize from the Rush page with their own Freighter wallet." : "Test prizes are not available on this site yet. You can publish these rules, but no sponsor can lock a prize for now. Pick a Standard Rush to play for Crowns."}</p></div> : null}
               <div className="mt-5 grid gap-5 sm:grid-cols-3">
                 <Field label={form.verification === "verified" ? "XLM amount" : "Crowns"}><input required inputMode="decimal" value={form.amount} onChange={(e) => update("amount", e.target.value)} className={inputClass} /></Field>
                 <Field label="Payout structure"><select disabled={form.verification === "verified"} value={form.payout} onChange={(e) => update("payout", e.target.value as FormState["payout"])} className={`${inputClass} disabled:cursor-not-allowed disabled:opacity-60`}><option value="ranked">Ranked</option><option value="winner-takes-all">Winner takes all</option></select></Field>

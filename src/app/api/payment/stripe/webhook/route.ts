@@ -6,12 +6,14 @@ import { db } from "@/lib/db";
 import { users, coinTransactions } from "@/lib/schema";
 import { eq, sql } from "drizzle-orm";
 import { randomUUID } from "crypto";
+import { coinShop, coinShopClosed } from "@/lib/coinShop";
 
 function getStripe() {
   return new Stripe(process.env.STRIPE_SECRET_KEY ?? "");
 }
 
 export async function POST(request: Request) {
+  if (!coinShop().stripe || !process.env.STRIPE_WEBHOOK_SECRET?.trim()) return coinShopClosed();
   const stripe = getStripe();
   const sig = request.headers.get("stripe-signature");
   const rawBody = await request.text();

@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { AnimatedNumber } from "@/components/ui/AnimatedNumber";
 import { CrownMark } from "@/components/BountixxLogo";
 import { fetchWithAuth } from "@/lib/fetchWithAuth";
+import { STARTER_COINS } from "@/lib/coins";
 import { connectFreighter } from "@/lib/freighter";
 import { useToast } from "@/components/ui/Toast";
 import { AppPage } from "@/components/landing/_section";
@@ -53,6 +54,7 @@ export default function WalletPage() {
   const [loading, setLoading] = useState(true);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("paystack");
   const [paying, setPaying] = useState(false);
+  const [shop, setShop] = useState<Record<PaymentMethod, boolean> | null>(null);
   const [stellarAddress, setStellarAddress] = useState("");
   const [savingStellarAddress, setSavingStellarAddress] = useState(false);
 
@@ -61,6 +63,10 @@ export default function WalletPage() {
       .then((r) => r.json())
       .then((d) => {
         if (d.balance !== undefined) setBalance(d.balance);
+        if (d.coinShop) {
+          setShop(d.coinShop);
+          if (!d.coinShop.paystack && d.coinShop.stripe) setPaymentMethod("stripe");
+        }
         if (typeof d.stellarAddress === "string") setStellarAddress(d.stellarAddress);
         if (Array.isArray(d.transactions)) {
           setTxList(
@@ -141,6 +147,7 @@ export default function WalletPage() {
     }
   }
 
+  const shopOpen = Boolean(shop?.paystack || shop?.stripe);
   const selectedBundle = BUNDLES[selected];
   const displayPrice = paymentMethod === "paystack" ? selectedBundle.priceNGN : selectedBundle.priceUSD;
 
@@ -229,7 +236,7 @@ export default function WalletPage() {
               ) : filtered.length === 0 ? (
                 <div className="p-12 text-center bg-[var(--surface-inset)]">
                   <p className="font-display text-lg text-haze mb-2">No transactions yet</p>
-                  <p className="font-body text-sm text-haze-3">Win arenas or buy coins to get started.</p>
+                  <p className="font-body text-sm text-haze-3">{shopOpen ? "Win arenas or buy coins to get started." : "Win an arena and it shows up here."}</p>
                 </div>
               ) : (
                 filtered.map((t, i) => (
@@ -270,9 +277,10 @@ export default function WalletPage() {
           <div className="flex flex-col gap-4">
             <div className="mb-2">
               <p className="font-mono text-[11px] text-haze-3 tracking-[2px] mb-2 uppercase">Top up</p>
-              <h2 className="font-display text-2xl md:text-3xl text-haze">Buy coins</h2>
+              <h2 className="font-display text-2xl md:text-3xl text-haze">{shopOpen || loading ? "Buy coins" : "Get coins"}</h2>
             </div>
 
+            {shopOpen ? <>
             {BUNDLES.map((b, i) => (
               <button
                 key={b.label}
@@ -304,7 +312,7 @@ export default function WalletPage() {
             ))}
 
             {/* Payment method toggle */}
-            <div className="flex border border-[var(--border-1)] rounded-xl overflow-hidden mt-2">
+            {shop?.paystack && shop.stripe ? <div className="flex border border-[var(--border-1)] rounded-xl overflow-hidden mt-2">
               <button
                 onClick={() => setPaymentMethod("paystack")}
                 className={`flex-1 py-2.5 font-mono text-[11px] tracking-[1px] transition-all ${
@@ -325,7 +333,7 @@ export default function WalletPage() {
               >
                 USD · Stripe
               </button>
-            </div>
+            </div> : null}
 
             <Button
               variant="primary"
@@ -342,6 +350,11 @@ export default function WalletPage() {
             <p className="font-mono text-[10px] text-haze-3 text-center tracking-wider leading-relaxed">
               Secure checkout · Coins are non-refundable · Not redeemable for cash
             </p>
+            </> : !loading ? (
+              <p className="rounded-xl border border-[var(--border-1)] bg-[var(--surface-inset)] p-5 md:p-6 font-body text-sm leading-relaxed text-haze-2">
+                Buying coins is not available on this site yet. New accounts start with {STARTER_COINS.toLocaleString("en-US")} coins, and winning an arena earns more.
+              </p>
+            ) : null}
           </div>
         </div>
       </AppPage>

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { NextResponse } from "next/server";
 import { getSession, unauthorized } from "@/lib/getSession";
+import { coinShop, coinShopClosed } from "@/lib/coinShop";
 
 type BundleId = "starter" | "challenger" | "elite" | "champion" | "legendary";
 
@@ -16,6 +17,7 @@ const BUNDLES: Record<BundleId, { coins: number; amountKobo: number }> = {
 export async function POST(request: Request) {
   const session = await getSession();
   if (!session) return unauthorized();
+  if (!coinShop().paystack) return coinShopClosed();
 
   const body = await request.json() as { bundleId?: string };
   const bundleId = body.bundleId as BundleId;

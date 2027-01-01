@@ -9,7 +9,7 @@ import { fetchWithAuth } from "@/lib/fetchWithAuth";
 import { connectFreighter, signOnTestnet } from "@/lib/freighter";
 import { rushVaultTestnetId, rushVaultTestnetUrl } from "@/lib/rushConfig";
 
-type VaultResponse = { vault: VaultCampaignView; attested: boolean; settlementTx: string | null };
+type VaultResponse = { vault: VaultCampaignView; payoutsOn: boolean; attested: boolean; settlementTx: string | null };
 type Busy = "fund" | "refund" | "settle" | null;
 
 const LABELS: Record<VaultCampaignView["status"], { title: string; detail: string; tone: string }> = {
@@ -125,7 +125,8 @@ export function RushVaultStatus({ slug, endsAt }: { slug: string; endsAt: string
       {problems.map((problem) => <p key={problem} role="alert" className="mt-3 rounded-lg border border-danger/30 bg-danger/10 p-2 font-body text-xs text-danger">{problem}</p>)}
       {onChain && problems.length === 0 ? <p className="mt-3 font-body text-xs text-success">The rules, token and amount on Stellar match this page.</p> : null}
 
-      {vault.status === "unfunded" && !ended ? <div className="mt-4 space-y-2">
+      {vault.status === "unfunded" && data && !data.payoutsOn ? <p className="mt-4 rounded-lg border border-[var(--border-1)] bg-[var(--surface-inset)] p-3 font-body text-xs leading-relaxed text-haze-2">Test prizes are not available on this site yet. Everyone can still play, and the results still count.</p> : null}
+      {vault.status === "unfunded" && data?.payoutsOn && !ended ? <div className="mt-4 space-y-2">
         <Button size="sm" variant="secondary" fullWidth loading={busy === "fund"} disabled={busy !== null} onClick={() => void moveMoney("fund")}><Wallet size={15} /> Lock the prize</Button>
         <p className="font-body text-[11px] leading-relaxed text-haze-3">For sponsors. Uses free test XLM and your own Freighter wallet, which shows you the transaction before you sign. The prize stays locked until seven days after the Rush ends.</p>
       </div> : null}
