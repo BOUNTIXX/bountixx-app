@@ -35,7 +35,7 @@
   color: var(--sl-color-white);
   box-shadow: inset 3px 0 var(--bx-gold);
 }
-/* Long addresses and hashes wrap instead of pushing the page sideways. */
+/* Long addresses wrap. Words in tables stay whole, and a wide table scrolls by itself. */
 .sl-markdown-content :not(pre) > code {
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
