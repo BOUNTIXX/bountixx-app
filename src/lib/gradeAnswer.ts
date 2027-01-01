@@ -1,3 +1,4 @@
+import { GEMINI_API_URL, GROQ_API_URL, GROQ_MODEL, GROQ_REASONING, SHORT_REPLY_TOKENS } from "./aiModels";
 import { missingAiKeyMessage } from "./aiAnalyse";
 import {
   GroqApiError,
@@ -15,10 +16,6 @@ export type GradeResult = {
   feedback?: string;
 };
 
-const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
 
 const GRADE_PROMPT = `You are the Bountixx answer judge for a competitive arena. Grade whether a player's typed answer should PASS.
 
@@ -170,7 +167,7 @@ async function gradeWithGemini(apiKey: string, userMessage: string): Promise<{ v
       contents: [{ role: "user", parts: [{ text: userMessage }] }],
       generationConfig: {
         temperature: 0,
-        maxOutputTokens: 256,
+        maxOutputTokens: SHORT_REPLY_TOKENS,
         responseMimeType: "application/json",
       },
     }),
@@ -199,7 +196,8 @@ async function gradeWithGroq(apiKey: string, userMessage: string): Promise<{ ver
         { role: "user", content: userMessage },
       ],
       temperature: 0,
-      max_tokens: 256,
+      max_completion_tokens: SHORT_REPLY_TOKENS,
+      ...GROQ_REASONING,
       response_format: { type: "json_object" },
     }),
   });

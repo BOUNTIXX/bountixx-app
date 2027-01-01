@@ -1,6 +1,7 @@
 import "server-only";
 
 import { LANGUAGES, LANGUAGE_KEYS, isLanguageKey, type LanguageKey } from "./languages";
+import { GEMINI_API_URL, GROQ_API_URL, GROQ_MODEL, GROQ_REASONING, SHORT_REPLY_TOKENS } from "./aiModels";
 import { isAiRateLimitError } from "./apiErrors";
 import { runnableLanguages } from "./codeRunner";
 import {
@@ -232,10 +233,6 @@ function stripCodingArtifacts(analysis: AnalysisResult): void {
   delete analysis.hiddenTests;
 }
 
-const GEMINI_API_URL =
-  "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent";
-const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
-const GROQ_MODEL = "llama-3.3-70b-versatile";
 
 export class AiConfigError extends Error {
   constructor(message: string) {
@@ -282,7 +279,7 @@ export function friendlyAiRateLimitMessage(): string {
 }
 
 export function missingAiKeyMessage(): string {
-  return "AI analysis unavailable — set GROQ_API_KEY in Vercel, then redeploy";
+  return "The question helper isn't switched on here yet. Please try again later.";
 }
 
 async function readHttpError(res: Response, label: string): Promise<string> {
@@ -363,7 +360,8 @@ async function analyseWithGroq(apiKey: string, userMessage: string): Promise<Ana
         { role: "user", content: userMessage },
       ],
       temperature: 0.1,
-      max_tokens: 6000,
+      max_completion_tokens: 3000,
+      ...GROQ_REASONING,
       response_format: { type: "json_object" },
     }),
   });
@@ -447,7 +445,8 @@ async function groqFactCheck(apiKey: string, userMessage: string): Promise<Resol
         { role: "user", content: userMessage },
       ],
       temperature: 0,
-      max_tokens: 256,
+      max_completion_tokens: SHORT_REPLY_TOKENS,
+      ...GROQ_REASONING,
       response_format: { type: "json_object" },
     }),
   });
@@ -499,7 +498,7 @@ async function resolveCanonicalAnswer(
           contents: [{ role: "user", parts: [{ text: userMessage }] }],
           generationConfig: {
             temperature: 0,
-            maxOutputTokens: 256,
+            maxOutputTokens: SHORT_REPLY_TOKENS,
             responseMimeType: "application/json",
           },
         }),

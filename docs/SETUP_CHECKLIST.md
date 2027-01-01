@@ -74,8 +74,9 @@ The create-arena flow calls `/api/rooms/analyse`. Set **at least one** key in Ve
 |----------|-----------------|-------|
 | `GROQ_API_KEY` | [Groq Console](https://console.groq.com/keys) | **Preferred** — checked first if set |
 | `GEMINI_API_KEY` | [Google AI Studio](https://aistudio.google.com/apikey) | Used when `GROQ_API_KEY` is not set |
+| `GROQ_MODEL`, `GEMINI_MODEL` | Each provider's model list | Optional. Providers retire models; set these to move to a new one without a code change |
 
-If neither is set, **Analyze with AI** shows an error about missing keys (not a generic network failure).
+If neither is set, **Analyze with AI** says the question helper is not switched on, and `/api/health` shows which key is missing.
 
 ### ADD for CODING arenas (code execution)
 
