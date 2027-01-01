@@ -14,12 +14,9 @@ concurrency:
   group: guide
   cancel-in-progress: true
 jobs:
-  publish:
+  build:
     if: github.event.repository.has_pages
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,5 +31,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: guide/dist
+  # A job of its own, so that a failed publish can be run again without building and uploading twice.
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
