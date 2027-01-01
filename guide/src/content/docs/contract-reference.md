@@ -1,4 +1,7 @@
-# Contract reference
+---
+title: Contract reference
+description: Every function, event and error of the Rush Vault contract.
+---
 
 The Rush Vault is one Soroban contract. The code is in
 [bountixx-rush-contracts](https://github.com/BOUNTIXX/bountixx-rush-contracts).

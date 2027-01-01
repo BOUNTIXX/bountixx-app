@@ -1,4 +1,7 @@
-# Guide for players
+---
+title: Guide for players
+description: How to join an Arena, play, and get paid if you win a sponsor prize.
+---
 
 You do not need a wallet to play.
 

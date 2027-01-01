@@ -20,6 +20,7 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
+          check-latest: true
       - name: Build SDK
         working-directory: bountixx-rush-sdk
         run: npm ci && npm run build
@@ -39,5 +40,5 @@ jobs:
         working-directory: bountixx-app
         run: npm run build
       - name: Guide
-        working-directory: bountixx-app
-        run: npm run guide
+        working-directory: bountixx-app/guide
+        run: npm ci --ignore-scripts && npm run build

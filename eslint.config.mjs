@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // The guide is its own small project.
+    "guide/**",
   ]),
   // The copied product intentionally uses effects to initialize view state and
   // to start polling external APIs. These are valid synchronization effects,

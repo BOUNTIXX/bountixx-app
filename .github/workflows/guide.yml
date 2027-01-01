@@ -1,10 +1,10 @@
 name: Guide site
-# Publishes docs/guide to GitHub Pages. It waits until Pages is switched on
+# Builds the Starlight site in guide/ and publishes it to GitHub Pages. It waits until Pages is switched on
 # (Settings, Pages, Source: GitHub Actions).
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "scripts/build-guide.mjs", ".github/workflows/guide.yml"]
+    paths: ["guide/**", ".github/workflows/guide.yml"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,10 +25,14 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: 22
-      - run: node scripts/build-guide.mjs
+          check-latest: true
+      - run: npm ci --ignore-scripts
+        working-directory: guide
+      - run: npm run build
+        working-directory: guide
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: guide-site
+          path: guide/dist
       - id: deploy
         uses: actions/deploy-pages@v4

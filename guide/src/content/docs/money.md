@@ -1,4 +1,7 @@
-# Where the money goes
+---
+title: Where the money goes
+description: The difference between coins and prizes, and who holds the money at each step.
+---
 
 Bountixx has two kinds of value. They never mix.
 

@@ -1,4 +1,7 @@
-# How a Verified Rush works
+---
+title: How a Verified Rush works
+description: How a prize is locked, checked, paid or returned, step by step.
+---
 
 Every prize goes through the same states. It can only move forward.
 

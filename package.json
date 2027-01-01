@@ -15,7 +15,7 @@
     "db:studio": "drizzle-kit studio",
     "auth:diagnose": "node scripts/auth-diagnose.mjs",
     "test": "node --conditions=react-server --import tsx --test \"{src,scripts}/**/*.test.ts\"",
-    "guide": "node scripts/build-guide.mjs",
+    "guide": "cd guide && npm ci --ignore-scripts && npm run dev",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

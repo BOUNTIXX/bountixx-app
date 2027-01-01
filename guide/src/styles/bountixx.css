@@ -1,0 +1,41 @@
+/* Bountixx colours on Starlight's own variables. Gold marks where you are. */
+:root {
+  --sl-color-accent-low: #221f38;
+  --sl-color-accent: #7c5cff;
+  --sl-color-accent-high: #c4b5fd;
+  --sl-color-white: #f4f2fb;
+  --sl-color-gray-1: #e4e0f2;
+  --sl-color-gray-2: #bfb9d3;
+  --sl-color-gray-3: #9690ae;
+  --sl-color-gray-4: #565070;
+  --sl-color-gray-5: #2f2a47;
+  --sl-color-gray-6: #181628;
+  --sl-color-black: #0b0a14;
+  --bx-gold: #f0a500;
+}
+:root[data-theme="light"] {
+  --sl-color-accent-low: #e6e0ff;
+  --sl-color-accent: #5b3ce6;
+  --sl-color-accent-high: #35208f;
+  --sl-color-white: #171426;
+  --sl-color-gray-1: #262238;
+  --sl-color-gray-2: #3b3653;
+  --sl-color-gray-3: #5c5675;
+  --sl-color-gray-4: #8b85a1;
+  --sl-color-gray-5: #c6c1d6;
+  --sl-color-gray-6: #ebe8f5;
+  --sl-color-gray-7: #f5f3fa;
+  --sl-color-black: #ffffff;
+  --bx-gold: #b87a00;
+}
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  background: var(--sl-color-accent-low);
+  color: var(--sl-color-white);
+  box-shadow: inset 3px 0 var(--bx-gold);
+}
+/* Long addresses and hashes wrap instead of pushing the page sideways. */
+.sl-markdown-content :not(pre) > code {
+  overflow-wrap: anywhere;
+}

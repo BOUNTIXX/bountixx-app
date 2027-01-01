@@ -1,4 +1,7 @@
-# Guide for sponsors
+---
+title: Guide for sponsors
+description: How to lock a prize, check it, and take it back if nobody wins.
+---
 
 You lock the prize once. After that you do not have to send anything to anyone.
 

@@ -1,4 +1,7 @@
-# Contribute
+---
+title: Contribute
+description: Pick a starter job, set up the code and send a pull request.
+---
 
 Bountixx is open source under the MIT licence. Help is welcome in all four repositories.
 
@@ -17,7 +20,7 @@ If an issue says "Depends on", wait until that one is merged.
 ## Make the change
 
 1. Fork the repository and make a branch.
-2. Follow [the setup page](developer-setup.md).
+2. Follow [the setup page](./developer-setup.html).
 3. Change one thing. Add a test for new behaviour.
 4. Run the checks.
 

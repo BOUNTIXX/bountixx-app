@@ -1,4 +1,7 @@
-# SDK reference
+---
+title: SDK reference
+description: How to use the shared Bountixx SDK to hash rules and check proofs.
+---
 
 `@bountixx/rush-sdk` holds the rules that the app, the verifier and other sites must agree
 on. It has no runtime dependencies. It is not on npm yet, so add it from a folder:

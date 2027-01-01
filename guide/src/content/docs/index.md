@@ -1,4 +1,7 @@
-# What Bountixx is
+---
+title: What Bountixx is
+description: Bountixx turns a written idea into a live contest, with sponsor prizes locked on Stellar Testnet before anyone plays.
+---
 
 Bountixx turns a written idea into a live contest. You type a challenge, the app builds an
 Arena from it, and your friends compete at the same time. The first correct answer wins.
@@ -7,12 +10,14 @@ A community can also run a **Rush**: a programme of Arenas, quests and workshops
 **Verified Rush** has a prize paid by a sponsor. The prize is locked before anyone plays,
 and the winner is paid without the organiser having to send anything.
 
-> Bountixx prizes are on Stellar Testnet. Testnet money is free test money with no cash
-> value. The code has not been audited. Bountixx is not run or endorsed by Stellar.
-> Sponsor prizes are not switched on yet at [bountixx-app.vercel.app](https://bountixx-app.vercel.app).
-> The full prize path has been run on Testnet, and
-> [the record of that run](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md)
-> shows a prize being locked, paid and refunded.
+:::caution[Test money only]
+Bountixx prizes are on Stellar Testnet. Testnet money is free test money with no cash
+value. The code has not been audited. Bountixx is not run or endorsed by Stellar.
+Sponsor prizes are not switched on yet at [bountixx-app.vercel.app](https://bountixx-app.vercel.app).
+The full prize path has been run on Testnet, and
+[the record of that run](https://github.com/BOUNTIXX/bountixx-rush-contracts/blob/main/docs/TESTNET_RELEASE_2026-12-31.md)
+shows a prize being locked, paid and refunded.
+:::
 
 ## The problem
 
@@ -52,8 +57,8 @@ prize back early, pay twice, or pay after the deadline.
 
 | You want to | Read |
 | --- | --- |
-| Play in an Arena | [Guide for players](players.md) |
-| Run a contest | [Guide for organisers](organisers.md) |
-| Put up a prize | [Guide for sponsors](sponsors.md) |
-| See how a prize moves | [How a Verified Rush works](how-it-works.md) |
-| Run or change the code | [Set up the code](developer-setup.md) |
+| Play in an Arena | [Guide for players](./players.html) |
+| Run a contest | [Guide for organisers](./organisers.html) |
+| Put up a prize | [Guide for sponsors](./sponsors.html) |
+| See how a prize moves | [How a Verified Rush works](./how-it-works.html) |
+| Run or change the code | [Set up the code](./developer-setup.html) |

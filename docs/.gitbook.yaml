@@ -1,5 +1,0 @@
-root: ./
-
-structure:
-  readme: guide/introduction.md
-  summary: SUMMARY.md

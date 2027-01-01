@@ -1,4 +1,7 @@
-# Guide for organisers
+---
+title: Guide for organisers
+description: How to run a quick Arena or a Verified Rush with a sponsor prize.
+---
 
 ## Run a quick Arena
 

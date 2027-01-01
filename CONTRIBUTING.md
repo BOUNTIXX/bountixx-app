@@ -25,8 +25,8 @@ npm test
 npm run build
 ```
 
-Preview the guide site with `npm run guide`, then open `guide-site/index.html`. Its text lives in
-`docs/guide/`, and `docs/SUMMARY.md` sets the order.
+Preview the guide site with `npm run guide` and open the address it prints. Its pages are in
+`guide/src/content/docs/`, and `guide/astro.config.mjs` sets their order.
 
 This is Next.js 16: read the relevant guide in `node_modules/next/dist/docs/`
 before using a new Next.js API. A wallet must never be required for normal

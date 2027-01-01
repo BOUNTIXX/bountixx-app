@@ -1,4 +1,7 @@
-# Set up the code
+---
+title: Set up the code
+description: Run the four Bountixx repositories on your own computer.
+---
 
 Bountixx is four repositories that sit side by side in one folder.
 

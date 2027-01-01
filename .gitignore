@@ -44,5 +44,7 @@ next-env.d.ts
 # clerk configuration (can include secrets)
 /.clerk/
 
-# built guide
-/guide-site/
+# guide site
+/guide/node_modules/
+/guide/dist/
+/guide/.astro/

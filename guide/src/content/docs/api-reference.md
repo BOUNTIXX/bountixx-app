@@ -1,7 +1,10 @@
-# API reference
+---
+title: API reference
+description: The app and verifier routes, with example requests and replies.
+---
 
 The examples use one made-up Rush, `lagos-builder-rush`. Its hashes and signature are real
-results of the code, so you can check them with the [SDK](sdk-reference.md).
+results of the code, so you can check them with the [SDK](./sdk-reference.html).
 
 ## App
 
